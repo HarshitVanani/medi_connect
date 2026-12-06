@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/coral_button.dart';
+import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/info_row.dart';
+import '../../auth/data/auth_service.dart';
+import '../data/doctor.dart';
+import '../data/doctor_repository.dart';
+import 'doctor_profile_form_page.dart';
+
+/// Doctor's own Profile tab: account card, professional details, sign out.
+class DoctorProfileTab extends StatelessWidget {
+  const DoctorProfileTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = AuthService.instance.currentUser;
+    if (user == null) return const SizedBox.shrink();
+    final TextTheme t = Theme.of(context).textTheme;
+
+    return StreamBuilder<Doctor?>(
+      stream: DoctorRepository.instance.watchOne(user.uid),
+      builder: (BuildContext context, AsyncSnapshot<Doctor?> snap) {
+        final Doctor? doctor = snap.data;
+        final String accountName = (user.displayName ?? '').trim();
+        final String shownName =
+            doctor != null ? doctor.displayName : accountName;
+        final String initial = doctor != null
+            ? doctor.initial
+            : (accountName.isNotEmpty ? accountName[0].toUpperCase() : '?');
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Profile',
+                  style: t.displaySmall?.copyWith(
+                    color: AppColors.cream,
+                    fontWeight: FontWeight.w300,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                GlassCard(
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: AppColors.coral,
+                        child: Text(
+                          initial,
+                          style: const TextStyle(
+                            color: AppColors.navy,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              shownName.isEmpty ? 'Your name' : shownName,
+                              style: t.titleMedium?.copyWith(
+                                color: AppColors.cream,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              doctor != null && doctor.speciality.isNotEmpty
+                                  ? doctor.speciality
+                                  : (user.email ?? ''),
+                              style: t.bodySmall?.copyWith(
+                                color: AppColors.creamMuted,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'DOCTOR',
+                              style: t.labelSmall?.copyWith(
+                                color: AppColors.coral,
+                                letterSpacing: 1.6,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (snap.hasError)
+                  const Text(
+                    'Could not load your profile. Check your internet and the Firestore rules.',
+                    style: TextStyle(color: AppColors.danger),
+                  )
+                else if (snap.connectionState == ConnectionState.waiting)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(color: AppColors.coral),
+                    ),
+                  )
+                else if (doctor == null)
+                  GlassCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Complete your professional profile',
+                          style: t.titleMedium?.copyWith(
+                            color: AppColors.cream,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Patients cannot find or book you until your speciality, city and clinic number are added.',
+                          style: t.bodySmall?.copyWith(color: AppColors.creamMuted),
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: CoralButton(
+                            label: 'Complete profile',
+                            icon: Icons.arrow_forward_rounded,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const DoctorProfileFormPage(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  GlassCard(
+                    child: Column(
+                      children: [
+                        InfoRow(
+                          icon: Icons.local_hospital_outlined,
+                          label: 'Speciality',
+                          value: doctor.speciality,
+                        ),
+                        InfoRow(
+                          icon: Icons.location_city_outlined,
+                          label: 'City',
+                          value: doctor.city,
+                        ),
+                        InfoRow(
+                          icon: Icons.place_outlined,
+                          label: 'Clinic address',
+                          value: doctor.clinicAddress,
+                        ),
+                        InfoRow(
+                          icon: Icons.phone_outlined,
+                          label: 'Reception number',
+                          value: doctor.phone,
+                        ),
+                        InfoRow(
+                          icon: Icons.school_outlined,
+                          label: 'Degrees',
+                          value: doctor.degrees,
+                        ),
+                        InfoRow(
+                          icon: Icons.account_balance_outlined,
+                          label: 'College',
+                          value: doctor.college,
+                        ),
+                        InfoRow(
+                          icon: Icons.timeline_rounded,
+                          label: 'Experience',
+                          value: '${doctor.experienceYears} years',
+                        ),
+                        InfoRow(
+                          icon: Icons.info_outline_rounded,
+                          label: 'About',
+                          value: doctor.about,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DoctorProfileFormPage(existing: doctor),
+                      ),
+                    ),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit profile'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.cream,
+                      side: const BorderSide(color: AppColors.glassBorder),
+                      shape: const StadiumBorder(),
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => AuthService.instance.signOut(),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Sign out'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.cream,
+                    side: const BorderSide(color: AppColors.glassBorder),
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

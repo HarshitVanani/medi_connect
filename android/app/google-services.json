@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1018855313114",
+    "project_id": "mediconnect-4d773",
+    "storage_bucket": "mediconnect-4d773.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1018855313114:android:adb5041269f1094ea9dfe3",
+        "android_client_info": {
+          "package_name": "com.harshit.mediconnect"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1018855313114-7pikkbt2rhc0970vtoh8tvosir4cmqqp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPZMRAnKpXHW-R9WzmtfK_h5rWeSgFvmI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1018855313114-7pikkbt2rhc0970vtoh8tvosir4cmqqp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
