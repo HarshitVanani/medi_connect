@@ -8,6 +8,7 @@ import '../../auth/data/auth_service.dart';
 import '../../shell/shell_navigation.dart';
 import '../data/appointment.dart';
 import '../data/appointment_repository.dart';
+import 'live_queue_card.dart';
 
 /// Patient Home: greeting plus today's current appointment and token.
 class PatientHomePage extends StatelessWidget {
@@ -78,6 +79,12 @@ class PatientHomePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _CurrentAppointmentCard(appointment: latest),
+                    if (latest.token != null &&
+                        (latest.status == AppointmentStatus.accepted ||
+                            latest.status == AppointmentStatus.examining)) ...[
+                      const SizedBox(height: 16),
+                      LiveQueueCard(appointment: latest),
+                    ],
                     if (!latest.isActive) ...[
                       const SizedBox(height: 16),
                       SizedBox(
@@ -267,26 +274,6 @@ class _CurrentAppointmentCardState extends State<_CurrentAppointmentCard> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          if (a.token != null && a.isActive) ...[
-            const SizedBox(height: 8),
-            const Divider(color: AppColors.glassBorder),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Your token',
-                  style: t.bodyMedium?.copyWith(color: AppColors.creamMuted),
-                ),
-                Text(
-                  '#${a.token}',
-                  style: t.displaySmall?.copyWith(
-                    color: AppColors.coral,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ],
           if (a.status == AppointmentStatus.pending) ...[
             const SizedBox(height: 6),
             Text(

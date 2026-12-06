@@ -1,0 +1,173 @@
+/// One medicine in the starter catalog used for name auto-suggestion.
+/// This is a typing aid for doctors, not a clinical reference: the doctor
+/// always confirms the name, strength and dose.
+class MedicineEntry {
+  final String name;
+  final String form;
+  final List<String> strengths;
+  final List<String> brands;
+
+  const MedicineEntry(
+    this.name,
+    this.form, [
+    this.strengths = const <String>[],
+    this.brands = const <String>[],
+  ]);
+}
+
+const List<MedicineEntry> kMedicineCatalog = <MedicineEntry>[
+  // Pain and fever
+  MedicineEntry('Paracetamol', 'Tablet', ['500 mg', '650 mg'], ['Dolo', 'Crocin', 'Calpol']),
+  MedicineEntry('Paracetamol', 'Syrup', ['125 mg/5 ml', '250 mg/5 ml'], ['Calpol', 'Crocin']),
+  MedicineEntry('Paracetamol', 'Drops', ['100 mg/ml'], ['Calpol drops']),
+  MedicineEntry('Ibuprofen', 'Tablet', ['200 mg', '400 mg'], ['Brufen']),
+  MedicineEntry('Ibuprofen + Paracetamol', 'Tablet', ['400 mg + 325 mg'], ['Combiflam']),
+  MedicineEntry('Diclofenac', 'Tablet', ['50 mg'], ['Voveran']),
+  MedicineEntry('Diclofenac', 'Gel', ['1%'], ['Voveran Emulgel', 'Volini']),
+  MedicineEntry('Aceclofenac', 'Tablet', ['100 mg'], ['Zerodol', 'Hifenac']),
+  MedicineEntry('Aceclofenac + Paracetamol', 'Tablet', ['100 mg + 325 mg'], ['Zerodol-P', 'Hifenac-P']),
+  MedicineEntry('Nimesulide', 'Tablet', ['100 mg'], ['Nise']),
+  MedicineEntry('Naproxen', 'Tablet', ['250 mg', '500 mg'], ['Naprosyn']),
+  MedicineEntry('Etoricoxib', 'Tablet', ['60 mg', '90 mg', '120 mg'], ['Arcoxia']),
+  MedicineEntry('Thiocolchicoside', 'Capsule', ['4 mg'], ['Myoril']),
+  MedicineEntry('Tizanidine', 'Tablet', ['2 mg'], ['Sirdalud']),
+
+  // Antibiotics, antifungals, antiparasitics
+  MedicineEntry('Amoxicillin', 'Capsule', ['250 mg', '500 mg'], ['Mox', 'Novamox']),
+  MedicineEntry('Amoxicillin + Clavulanic acid', 'Tablet', ['375 mg', '625 mg'], ['Augmentin', 'Clavam']),
+  MedicineEntry('Amoxicillin + Clavulanic acid', 'Syrup', ['228.5 mg/5 ml'], ['Augmentin Duo']),
+  MedicineEntry('Azithromycin', 'Tablet', ['250 mg', '500 mg'], ['Azithral', 'Zithromax']),
+  MedicineEntry('Azithromycin', 'Syrup', ['200 mg/5 ml'], ['Azithral']),
+  MedicineEntry('Cefixime', 'Tablet', ['100 mg', '200 mg'], ['Taxim-O', 'Zifi']),
+  MedicineEntry('Cefixime', 'Syrup', ['50 mg/5 ml', '100 mg/5 ml'], ['Taxim-O', 'Zifi']),
+  MedicineEntry('Cefpodoxime', 'Tablet', ['100 mg', '200 mg'], ['Cepodem']),
+  MedicineEntry('Cefuroxime', 'Tablet', ['250 mg', '500 mg'], ['Zinnat']),
+  MedicineEntry('Cephalexin', 'Capsule', ['250 mg', '500 mg'], ['Sporidex']),
+  MedicineEntry('Ciprofloxacin', 'Tablet', ['250 mg', '500 mg'], ['Ciplox']),
+  MedicineEntry('Levofloxacin', 'Tablet', ['250 mg', '500 mg', '750 mg'], ['Levoflox', 'Tavanic']),
+  MedicineEntry('Ofloxacin', 'Tablet', ['200 mg', '400 mg'], ['Zanocin']),
+  MedicineEntry('Doxycycline', 'Capsule', ['100 mg'], ['Doxy-1', 'Doxt-SL']),
+  MedicineEntry('Metronidazole', 'Tablet', ['200 mg', '400 mg'], ['Flagyl', 'Metrogyl']),
+  MedicineEntry('Co-trimoxazole', 'Tablet', ['480 mg', '960 mg'], ['Septran', 'Bactrim']),
+  MedicineEntry('Nitrofurantoin', 'Capsule', ['100 mg']),
+  MedicineEntry('Clarithromycin', 'Tablet', ['250 mg', '500 mg'], ['Claribid']),
+  MedicineEntry('Fluconazole', 'Tablet', ['150 mg'], ['Forcan', 'Zocon']),
+  MedicineEntry('Terbinafine', 'Tablet', ['250 mg'], ['Lamisil']),
+  MedicineEntry('Itraconazole', 'Capsule', ['100 mg'], ['Sporanox']),
+  MedicineEntry('Albendazole', 'Tablet', ['400 mg'], ['Zentel']),
+  MedicineEntry('Ivermectin', 'Tablet', ['6 mg', '12 mg'], ['Ivecop']),
+
+  // Stomach and digestion
+  MedicineEntry('Pantoprazole', 'Tablet', ['20 mg', '40 mg'], ['Pan 40', 'Pantocid']),
+  MedicineEntry('Pantoprazole + Domperidone', 'Capsule', ['40 mg + 30 mg'], ['Pan-D', 'Pantocid-D']),
+  MedicineEntry('Omeprazole', 'Capsule', ['20 mg'], ['Omez']),
+  MedicineEntry('Rabeprazole', 'Tablet', ['20 mg'], ['Razo']),
+  MedicineEntry('Esomeprazole', 'Tablet', ['20 mg', '40 mg'], ['Nexpro']),
+  MedicineEntry('Famotidine', 'Tablet', ['20 mg', '40 mg'], ['Famocid']),
+  MedicineEntry('Domperidone', 'Tablet', ['10 mg'], ['Domstal', 'Vomistop']),
+  MedicineEntry('Ondansetron', 'Tablet', ['4 mg', '8 mg'], ['Emeset', 'Ondem']),
+  MedicineEntry('Ondansetron', 'Syrup', ['2 mg/5 ml'], ['Emeset', 'Ondem']),
+  MedicineEntry('Sucralfate', 'Syrup', ['1 g/10 ml'], ['Sucral']),
+  MedicineEntry('Antacid (Aluminium + Magnesium hydroxide)', 'Syrup', [], ['Digene', 'Gelusil', 'Mucaine']),
+  MedicineEntry('Loperamide', 'Capsule', ['2 mg'], ['Eldoper']),
+  MedicineEntry('Racecadotril', 'Capsule', ['100 mg'], ['Redotil']),
+  MedicineEntry('Oral rehydration salts (ORS)', 'Sachet', [], ['Electral']),
+  MedicineEntry('Lactulose', 'Syrup', ['10 g/15 ml'], ['Duphalac']),
+  MedicineEntry('Bisacodyl', 'Tablet', ['5 mg'], ['Dulcolax']),
+  MedicineEntry('Dicyclomine', 'Tablet', ['10 mg', '20 mg'], ['Cyclopam', 'Colimex']),
+  MedicineEntry('Drotaverine', 'Tablet', ['40 mg', '80 mg'], ['Drotin', 'No-Spa']),
+  MedicineEntry('Isabgol (Psyllium husk)', 'Sachet', [], ['Sat-Isabgol']),
+  MedicineEntry('Probiotic (Lactobacillus)', 'Capsule', [], ['Econorm', 'Sporlac']),
+
+  // Allergy, cough, cold, asthma
+  MedicineEntry('Cetirizine', 'Tablet', ['5 mg', '10 mg'], ['Cetzine', 'Okacet']),
+  MedicineEntry('Cetirizine', 'Syrup', ['5 mg/5 ml'], ['Cetzine']),
+  MedicineEntry('Levocetirizine', 'Tablet', ['5 mg'], ['Xyzal', 'Levocet']),
+  MedicineEntry('Fexofenadine', 'Tablet', ['120 mg', '180 mg'], ['Allegra']),
+  MedicineEntry('Chlorpheniramine', 'Tablet', ['4 mg'], ['Piriton']),
+  MedicineEntry('Montelukast', 'Tablet', ['4 mg', '5 mg', '10 mg'], ['Montair', 'Singulair']),
+  MedicineEntry('Montelukast + Levocetirizine', 'Tablet', ['10 mg + 5 mg'], ['Montair-LC', 'Montek-LC']),
+  MedicineEntry('Salbutamol', 'Tablet', ['2 mg', '4 mg'], ['Asthalin']),
+  MedicineEntry('Salbutamol', 'Inhaler', ['100 mcg/puff'], ['Asthalin', 'Ventolin']),
+  MedicineEntry('Budesonide', 'Inhaler', ['200 mcg/puff'], ['Budecort']),
+  MedicineEntry('Doxofylline', 'Tablet', ['200 mg', '400 mg'], ['Doxof']),
+  MedicineEntry('Ambroxol', 'Syrup', ['15 mg/5 ml', '30 mg/5 ml'], ['Ambrodil', 'Mucosolvan']),
+  MedicineEntry('Bromhexine', 'Syrup', ['4 mg/5 ml'], ['Bisolvon']),
+  MedicineEntry('Dextromethorphan', 'Syrup', ['10 mg/5 ml']),
+  MedicineEntry('Ambroxol + Levosalbutamol + Guaifenesin', 'Syrup', [], ['Ascoril LS']),
+  MedicineEntry('Prednisolone', 'Tablet', ['5 mg', '10 mg', '20 mg'], ['Wysolone', 'Omnacortil']),
+  MedicineEntry('Methylprednisolone', 'Tablet', ['4 mg', '8 mg', '16 mg'], ['Medrol']),
+  MedicineEntry('Deflazacort', 'Tablet', ['6 mg', '12 mg'], ['Defcort']),
+  MedicineEntry('Xylometazoline', 'Drops', ['0.05%', '0.1%'], ['Otrivin']),
+  MedicineEntry('Saline nasal', 'Drops', ['0.65%'], ['Nasoclear']),
+
+  // Vitamins and supplements
+  MedicineEntry('Vitamin D3 (Cholecalciferol)', 'Capsule', ['60000 IU'], ['Uprise-D3', 'D-Rise']),
+  MedicineEntry('Vitamin B12 (Methylcobalamin)', 'Tablet', ['500 mcg', '1500 mcg'], ['Methycobal', 'Nurokind']),
+  MedicineEntry('Multivitamin', 'Tablet', [], ['Becosules', 'Zincovit', 'Supradyn']),
+  MedicineEntry('Calcium + Vitamin D3', 'Tablet', ['500 mg + 250 IU'], ['Shelcal', 'Calcimax']),
+  MedicineEntry('Ferrous ascorbate + Folic acid', 'Tablet', ['100 mg + 1.5 mg'], ['Orofer-XT', 'Autrin']),
+  MedicineEntry('Folic acid', 'Tablet', ['5 mg'], ['Folvite']),
+  MedicineEntry('Vitamin C', 'Tablet', ['500 mg'], ['Limcee']),
+  MedicineEntry('Zinc', 'Tablet', ['20 mg']),
+  MedicineEntry('Omega-3 fatty acids', 'Capsule', ['1000 mg'], ['Maxepa']),
+
+  // Diabetes
+  MedicineEntry('Metformin', 'Tablet', ['500 mg', '850 mg', '1000 mg'], ['Glycomet', 'Glucophage']),
+  MedicineEntry('Glimepiride', 'Tablet', ['1 mg', '2 mg', '3 mg'], ['Amaryl']),
+  MedicineEntry('Metformin + Glimepiride', 'Tablet', ['500 mg + 1 mg', '500 mg + 2 mg'], ['Glycomet-GP']),
+  MedicineEntry('Gliclazide', 'Tablet', ['40 mg', '80 mg'], ['Diamicron', 'Reclide']),
+  MedicineEntry('Sitagliptin', 'Tablet', ['50 mg', '100 mg'], ['Januvia', 'Zita']),
+  MedicineEntry('Vildagliptin', 'Tablet', ['50 mg'], ['Galvus', 'Jalra']),
+  MedicineEntry('Teneligliptin', 'Tablet', ['20 mg'], ['Tenepure', 'Teneza']),
+  MedicineEntry('Pioglitazone', 'Tablet', ['15 mg', '30 mg'], ['Pioz']),
+  MedicineEntry('Dapagliflozin', 'Tablet', ['5 mg', '10 mg'], ['Forxiga']),
+  MedicineEntry('Empagliflozin', 'Tablet', ['10 mg', '25 mg'], ['Jardiance']),
+
+  // Heart, blood pressure, cholesterol
+  MedicineEntry('Amlodipine', 'Tablet', ['2.5 mg', '5 mg', '10 mg'], ['Amlokind', 'Norvasc']),
+  MedicineEntry('Telmisartan', 'Tablet', ['20 mg', '40 mg', '80 mg'], ['Telma', 'Micardis']),
+  MedicineEntry('Telmisartan + Amlodipine', 'Tablet', ['40 mg + 5 mg'], ['Telma-AM']),
+  MedicineEntry('Losartan', 'Tablet', ['25 mg', '50 mg'], ['Losar', 'Repace']),
+  MedicineEntry('Olmesartan', 'Tablet', ['20 mg', '40 mg'], ['Olmezest']),
+  MedicineEntry('Ramipril', 'Capsule', ['2.5 mg', '5 mg'], ['Cardace']),
+  MedicineEntry('Enalapril', 'Tablet', ['2.5 mg', '5 mg'], ['Envas']),
+  MedicineEntry('Atenolol', 'Tablet', ['25 mg', '50 mg'], ['Aten']),
+  MedicineEntry('Metoprolol', 'Tablet', ['25 mg', '50 mg'], ['Metolar', 'Betaloc']),
+  MedicineEntry('Bisoprolol', 'Tablet', ['2.5 mg', '5 mg'], ['Concor']),
+  MedicineEntry('Hydrochlorothiazide', 'Tablet', ['12.5 mg', '25 mg']),
+  MedicineEntry('Chlorthalidone', 'Tablet', ['12.5 mg', '25 mg'], ['Thalitone']),
+  MedicineEntry('Furosemide', 'Tablet', ['20 mg', '40 mg'], ['Lasix']),
+  MedicineEntry('Atorvastatin', 'Tablet', ['10 mg', '20 mg', '40 mg'], ['Atorva', 'Lipitor']),
+  MedicineEntry('Rosuvastatin', 'Tablet', ['5 mg', '10 mg', '20 mg'], ['Rosuvas', 'Crestor']),
+  MedicineEntry('Clopidogrel', 'Tablet', ['75 mg'], ['Plavix', 'Clopitab']),
+  MedicineEntry('Aspirin', 'Tablet', ['75 mg', '150 mg'], ['Ecosprin', 'Disprin']),
+
+  // Other common medicines
+  MedicineEntry('Levothyroxine', 'Tablet', ['25 mcg', '50 mcg', '75 mcg', '100 mcg'], ['Thyronorm', 'Eltroxin']),
+  MedicineEntry('Gabapentin', 'Capsule', ['100 mg', '300 mg'], ['Gabantin']),
+  MedicineEntry('Pregabalin', 'Capsule', ['75 mg', '150 mg'], ['Lyrica', 'Pregalin']),
+  MedicineEntry('Amitriptyline', 'Tablet', ['10 mg', '25 mg'], ['Tryptomer']),
+  MedicineEntry('Escitalopram', 'Tablet', ['5 mg', '10 mg'], ['Nexito', 'Lexapro']),
+  MedicineEntry('Flunarizine', 'Tablet', ['5 mg', '10 mg'], ['Sibelium']),
+  MedicineEntry('Sumatriptan', 'Tablet', ['50 mg'], ['Suminat']),
+  MedicineEntry('Betahistine', 'Tablet', ['8 mg', '16 mg'], ['Vertin']),
+  MedicineEntry('Allopurinol', 'Tablet', ['100 mg', '300 mg'], ['Zyloric']),
+  MedicineEntry('Colchicine', 'Tablet', ['0.5 mg']),
+  MedicineEntry('Tamsulosin', 'Capsule', ['0.4 mg'], ['Urimax', 'Veltam']),
+
+  // Skin, eye, ear, mouth
+  MedicineEntry('Clotrimazole', 'Cream', ['1%'], ['Candid']),
+  MedicineEntry('Mupirocin', 'Ointment', ['2%'], ['T-Bact', 'Bactroban']),
+  MedicineEntry('Betamethasone', 'Cream', ['0.1%'], ['Betnovate']),
+  MedicineEntry('Hydrocortisone', 'Cream', ['1%']),
+  MedicineEntry('Ketoconazole', 'Cream', ['2%'], ['Nizral']),
+  MedicineEntry('Permethrin', 'Cream', ['5%'], ['Scabper']),
+  MedicineEntry('Calamine', 'Lotion', [], ['Caladryl']),
+  MedicineEntry('Povidone iodine', 'Solution', ['5%', '10%'], ['Betadine']),
+  MedicineEntry('Povidone iodine', 'Ointment', ['5%'], ['Betadine']),
+  MedicineEntry('Ciprofloxacin (eye)', 'Drops', ['0.3%'], ['Ciplox eye']),
+  MedicineEntry('Moxifloxacin (eye)', 'Drops', ['0.5%'], ['Vigamox', 'Moxicip']),
+  MedicineEntry('Carboxymethylcellulose (eye)', 'Drops', ['0.5%'], ['Refresh Tears', 'Optive']),
+  MedicineEntry('Chlorhexidine', 'Mouthwash', ['0.2%'], ['Hexidine']),
+];

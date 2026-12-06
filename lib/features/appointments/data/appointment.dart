@@ -33,6 +33,8 @@ class Appointment {
   final String status;
   final int? token;
   final DateTime? createdAt;
+  final DateTime? startedAt; // when the doctor called the patient in
+  final DateTime? completedAt; // when the consultation finished
 
   const Appointment({
     required this.id,
@@ -52,11 +54,14 @@ class Appointment {
     required this.status,
     this.token,
     this.createdAt,
+    this.startedAt,
+    this.completedAt,
   });
+
+  static DateTime? _time(Object? v) => v is Timestamp ? v.toDate() : null;
 
   factory Appointment.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
-    final Object? ts = d['createdAt'];
     return Appointment(
       id: doc.id,
       patientUid: (d['patientUid'] as String?) ?? '',
@@ -74,7 +79,9 @@ class Appointment {
       date: (d['date'] as String?) ?? '',
       status: (d['status'] as String?) ?? AppointmentStatus.pending,
       token: (d['token'] as num?)?.toInt(),
-      createdAt: ts is Timestamp ? ts.toDate() : null,
+      createdAt: _time(d['createdAt']),
+      startedAt: _time(d['startedAt']),
+      completedAt: _time(d['completedAt']),
     );
   }
 
@@ -109,4 +116,35 @@ class Appointment {
 
   /// Booking time; while the server timestamp is pending we use "now".
   DateTime get sortTime => createdAt ?? DateTime.now();
+}
+
+/// Average consultation length in minutes, from the doctor's recent finished
+/// consultations (default 10 when there is no data yet). Pass [finishing] to
+/// include the consultation that is being finished right now.
+int averageConsultMinutes(List<Appointment> all, {Appointment? finishing}) {
+  final List<Appointment> done = all
+      .where((Appointment a) => a.startedAt != null && a.completedAt != null)
+      .toList()
+    ..sort(
+      (Appointment a, Appointment b) => b.completedAt!.compareTo(a.completedAt!),
+    );
+
+  final List<double> minutes = <double>[];
+  for (final Appointment a in done.take(20)) {
+    final double m = a.completedAt!.difference(a.startedAt!).inSeconds / 60.0;
+    if (m >= 0.3 && m <= 60) minutes.add(m);
+  }
+
+  final DateTime? startedNow = finishing?.startedAt;
+  if (startedNow != null) {
+    final double m = DateTime.now().difference(startedNow).inSeconds / 60.0;
+    if (m >= 0.3 && m <= 60) minutes.add(m);
+  }
+
+  if (minutes.isEmpty) return 10;
+  final double avg = minutes.reduce((double x, double y) => x + y) / minutes.length;
+  final int rounded = avg.round();
+  if (rounded < 1) return 1;
+  if (rounded > 60) return 60;
+  return rounded;
 }

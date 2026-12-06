@@ -7,6 +7,7 @@ import '../../shared/widgets/placeholder_page.dart';
 import '../appointments/presentation/doctor_appointments_page.dart';
 import '../appointments/presentation/patient_home_page.dart';
 import '../doctors/presentation/doctor_profile_tab.dart';
+import '../prescriptions/presentation/documents_page.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
 import 'shell_navigation.dart';
@@ -62,7 +63,7 @@ class _MainShellState extends State<MainShell> {
   static const List<Widget> _patientPages = [
     PatientHomePage(),
     SearchPage(),
-    PlaceholderPage(title: 'Documents'),
+    DocumentsPage(),
     PlaceholderPage(title: 'Games'),
     ProfilePage(role: UserRole.patient),
   ];
