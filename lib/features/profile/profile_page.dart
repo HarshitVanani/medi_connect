@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/user_role.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/app_card.dart';
+import '../account/delete_account.dart';
 import '../auth/data/auth_service.dart';
 import '../reports/presentation/patient_documents_page.dart';
 
@@ -96,6 +97,8 @@ class ProfilePage extends StatelessWidget {
                 minimumSize: const Size.fromHeight(52),
               ),
             ),
+            const SizedBox(height: 8),
+            DeleteAccountButton(isDoctor: role == UserRole.doctor),
           ],
         ),
       ),

@@ -7,6 +7,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/info_row.dart';
+import '../../account/delete_account.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/doctor.dart';
 import '../data/doctor_repository.dart';
@@ -231,6 +232,8 @@ class DoctorProfileTab extends StatelessWidget {
                     minimumSize: const Size.fromHeight(52),
                   ),
                 ),
+                const SizedBox(height: 8),
+                const DeleteAccountButton(isDoctor: true),
               ],
             ),
           ),
