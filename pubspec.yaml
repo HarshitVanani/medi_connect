@@ -39,6 +39,15 @@ dependencies:
   firebase_auth: ^7.0.1
   cloud_firestore: ^7.1.0
   google_sign_in: ^7.2.0
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  speech_to_text: ^7.4.0
+  url_launcher: ^6.3.2
+  image: 4.10.2
+  image_picker: ^1.2.3
+  file_picker: ^13.5.0
+  google_mlkit_text_recognition: ^0.16.0
+  tflite_flutter: ^0.12.1
 
 dev_dependencies:
   flutter_test:
@@ -57,12 +66,13 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
-  uses-material-design: true
-
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

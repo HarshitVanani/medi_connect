@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'glass_card.dart';
-import 'hero_background.dart';
+import 'app_card.dart';
+import 'app_background.dart';
 
 /// Shared layout for login, sign-up and password-reset screens.
 class AuthScaffold extends StatelessWidget {
@@ -24,7 +24,7 @@ class AuthScaffold extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: HeroBackground(
+      body: AppBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(24, showBack ? 8 : 40, 24, 32),
@@ -36,13 +36,13 @@ class AuthScaffold extends StatelessWidget {
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(
                       Icons.arrow_back_rounded,
-                      color: AppColors.cream,
+                      color: AppColors.ink,
                     ),
                   ),
                 Text(
                   'MEDICONNECT',
                   style: t.labelSmall?.copyWith(
-                    color: AppColors.coral,
+                    color: AppColors.red,
                     letterSpacing: 2,
                     fontWeight: FontWeight.w600,
                   ),
@@ -51,7 +51,7 @@ class AuthScaffold extends StatelessWidget {
                 Text(
                   title,
                   style: t.displaySmall?.copyWith(
-                    color: AppColors.cream,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w300,
                     height: 1.1,
                   ),
@@ -59,10 +59,10 @@ class AuthScaffold extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   subtitle,
-                  style: t.bodyMedium?.copyWith(color: AppColors.creamMuted),
+                  style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 28),
-                GlassCard(child: child),
+                AppCard(child: child),
               ],
             ),
           ),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/data/medicine_catalog.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/medicine_search.dart';
-import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/option_chips.dart';
 import '../data/prescription.dart';
 
@@ -104,7 +104,7 @@ class _MedicineComposerState extends State<MedicineComposer> {
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.creamMuted,
+              color: AppColors.inkMuted,
               letterSpacing: 1.6,
             ),
       ),
@@ -120,14 +120,14 @@ class _MedicineComposerState extends State<MedicineComposer> {
         ? MedicineSearch.suggest(_name.text, usage: widget.usage)
         : const <MedicineEntry>[];
 
-    return GlassCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'ADD MEDICINE',
             style: t.labelSmall?.copyWith(
-              color: AppColors.coral,
+              color: AppColors.red,
               letterSpacing: 1.6,
               fontWeight: FontWeight.w600,
             ),
@@ -149,9 +149,9 @@ class _MedicineComposerState extends State<MedicineComposer> {
             const SizedBox(height: 8),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0x33000000),
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.glassBorder),
+                border: Border.all(color: AppColors.line),
               ),
               child: Column(
                 children: suggestions.map((MedicineEntry e) {
@@ -165,7 +165,7 @@ class _MedicineComposerState extends State<MedicineComposer> {
                     title: Text(
                       '${e.name} · ${e.form}',
                       style: const TextStyle(
-                        color: AppColors.cream,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -175,13 +175,13 @@ class _MedicineComposerState extends State<MedicineComposer> {
                             sub,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.creamMuted),
+                            style: const TextStyle(color: AppColors.inkMuted),
                           ),
                     trailing: used > 0
                         ? const Text(
                             'FREQUENT',
                             style: TextStyle(
-                              color: AppColors.coral,
+                              color: AppColors.red,
                               fontSize: 10,
                               letterSpacing: 1.2,
                               fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class _MedicineComposerState extends State<MedicineComposer> {
             const SizedBox(height: 4),
             Text(
               'Not in the list? Keep typing and add it as written.',
-              style: t.bodySmall?.copyWith(color: AppColors.creamMuted),
+              style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
           ],
           _label('STRENGTH'),
@@ -255,8 +255,8 @@ class _MedicineComposerState extends State<MedicineComposer> {
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add to prescription'),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.coral,
-                foregroundColor: AppColors.navy,
+                backgroundColor: AppColors.red,
+                foregroundColor: AppColors.onRed,
                 shape: const StadiumBorder(),
                 minimumSize: const Size.fromHeight(50),
                 textStyle: const TextStyle(fontWeight: FontWeight.w600),

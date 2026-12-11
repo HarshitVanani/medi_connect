@@ -12,6 +12,10 @@ class Doctor {
   final String college;
   final String about;
   final int experienceYears;
+  final String openTime; // HH:mm clinic opens ('' = not set)
+  final String closeTime; // HH:mm clinic closes
+  final String regNo; // MCI / NMC / state council registration number
+  final String signaturePng; // base64 PNG drawn by the doctor ('' = none)
 
   const Doctor({
     required this.uid,
@@ -24,6 +28,10 @@ class Doctor {
     required this.college,
     required this.about,
     required this.experienceYears,
+    this.openTime = '',
+    this.closeTime = '',
+    this.regNo = '',
+    this.signaturePng = '',
   });
 
   factory Doctor.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -39,6 +47,10 @@ class Doctor {
       college: (d['college'] as String?) ?? '',
       about: (d['about'] as String?) ?? '',
       experienceYears: (d['experienceYears'] as num?)?.toInt() ?? 0,
+      openTime: (d['openTime'] as String?) ?? '',
+      closeTime: (d['closeTime'] as String?) ?? '',
+      regNo: (d['regNo'] as String?) ?? '',
+      signaturePng: (d['signaturePng'] as String?) ?? '',
     );
   }
 
@@ -53,6 +65,10 @@ class Doctor {
       'college': college,
       'about': about,
       'experienceYears': experienceYears,
+      'openTime': openTime,
+      'closeTime': closeTime,
+      'regNo': regNo,
+      'signaturePng': signaturePng,
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -62,6 +78,28 @@ class Doctor {
     final String n = name.trim();
     if (RegExp(r'^dr\.?\s', caseSensitive: false).hasMatch(n)) return n;
     return 'Dr. $n';
+  }
+
+  bool get hasHours => openTime.isNotEmpty && closeTime.isNotEmpty;
+
+  /// Minutes since midnight for "HH:mm" (null if empty / invalid).
+  static int? minutesOf(String hhmm) {
+    final List<String> p = hhmm.split(':');
+    if (p.length != 2) return null;
+    final int? h = int.tryParse(p[0]);
+    final int? m = int.tryParse(p[1]);
+    if (h == null || m == null) return null;
+    return h * 60 + m;
+  }
+
+  /// True if [hhmm] is within clinic hours (always true if hours not set).
+  bool isOpenAt(String hhmm) {
+    if (!hasHours) return true;
+    final int? t = minutesOf(hhmm);
+    final int? o = minutesOf(openTime);
+    final int? c = minutesOf(closeTime);
+    if (t == null || o == null || c == null) return true;
+    return t >= o && t < c;
   }
 
   String get initial => name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();

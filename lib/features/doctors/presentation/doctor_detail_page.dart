@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/coral_button.dart';
-import '../../../shared/widgets/glass_card.dart';
-import '../../../shared/widgets/hero_background.dart';
+import '../../../core/utils/date_utils.dart';
+import '../../../shared/widgets/primary_button.dart';
+import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../appointments/presentation/booking_form_page.dart';
 import '../data/doctor.dart';
@@ -19,7 +20,7 @@ class DoctorDetailPage extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: HeroBackground(
+      body: AppBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -30,17 +31,17 @@ class DoctorDetailPage extends StatelessWidget {
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(
                     Icons.arrow_back_rounded,
-                    color: AppColors.cream,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 8),
                 CircleAvatar(
                   radius: 40,
-                  backgroundColor: AppColors.coral,
+                  backgroundColor: AppColors.red,
                   child: Text(
                     doctor.initial,
                     style: const TextStyle(
-                      color: AppColors.navy,
+                      color: AppColors.onRed,
                       fontSize: 32,
                       fontWeight: FontWeight.w600,
                     ),
@@ -50,7 +51,7 @@ class DoctorDetailPage extends StatelessWidget {
                 Text(
                   doctor.displayName,
                   style: t.displaySmall?.copyWith(
-                    color: AppColors.cream,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w300,
                     height: 1.1,
                   ),
@@ -58,10 +59,10 @@ class DoctorDetailPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   doctor.speciality,
-                  style: t.titleMedium?.copyWith(color: AppColors.coral),
+                  style: t.titleMedium?.copyWith(color: AppColors.red),
                 ),
                 const SizedBox(height: 24),
-                GlassCard(
+                AppCard(
                   child: Column(
                     children: [
                       InfoRow(
@@ -73,6 +74,11 @@ class DoctorDetailPage extends StatelessWidget {
                         icon: Icons.school_outlined,
                         label: 'Degrees',
                         value: doctor.degrees,
+                      ),
+                      InfoRow(
+                        icon: Icons.verified_outlined,
+                        label: 'Registration no.',
+                        value: doctor.regNo,
                       ),
                       InfoRow(
                         icon: Icons.account_balance_outlined,
@@ -95,6 +101,13 @@ class DoctorDetailPage extends StatelessWidget {
                         value: doctor.phone,
                       ),
                       InfoRow(
+                        icon: Icons.schedule_rounded,
+                        label: 'Clinic hours',
+                        value: doctor.hasHours
+                            ? '${prettyTime(doctor.openTime)} – ${prettyTime(doctor.closeTime)}'
+                            : '',
+                      ),
+                      InfoRow(
                         icon: Icons.info_outline_rounded,
                         label: 'About',
                         value: doctor.about,
@@ -105,7 +118,7 @@ class DoctorDetailPage extends StatelessWidget {
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
-                  child: CoralButton(
+                  child: PrimaryButton(
                     label: 'Book appointment',
                     icon: Icons.arrow_forward_rounded,
                     onPressed: () => Navigator.of(context).push(

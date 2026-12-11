@@ -13,11 +13,37 @@ class AuthService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   Stream<User?> get authChanges => _auth.authStateChanges();
-
   User? get currentUser => _auth.currentUser;
 
-  Stream<DocumentSnapshot<Map<String, dynamic>>> userDoc(String uid) {
-    return _db.collection('users').doc(uid).snapshots();
+  Stream<DocumentSnapshot<Map<String, dynamic>>> userDoc(String uid) =>
+      _db.collection('users').doc(uid).snapshots();
+
+  /// Domains a doctor is allowed to sign up with.
+  /// Stored in Firestore: config/doctorSignup  { allowedDomains: [...] }
+  /// Falls back to this list if the config doc doesn't exist yet.
+  static const List<String> _defaultAllowedDomains = [
+    'hospital.com',
+    'clinic.com',
+    'med.in',
+    'aiims.edu',
+    'apollohospitals.com',
+    'fortishealthcare.com',
+    'manipalhospitals.com',
+    // Add your clinic domain here, or update via Firestore config.
+  ];
+
+  Future<List<String>> _allowedDomains() async {
+    try {
+      final doc = await _db.collection('config').doc('doctorSignup').get();
+      if (doc.exists) {
+        final List<dynamic>? domains =
+            doc.data()?['allowedDomains'] as List<dynamic>?;
+        if (domains != null && domains.isNotEmpty) {
+          return domains.map((d) => d.toString().toLowerCase()).toList();
+        }
+      }
+    } catch (_) {}
+    return _defaultAllowedDomains;
   }
 
   Future<void> signUp({
@@ -25,7 +51,18 @@ class AuthService {
     required String email,
     required String password,
     required UserRole role,
+    String? mciNumber, // required for doctors
   }) async {
+    // ── Doctor-specific validation ──────────────────────────────────────────
+    // Domain check removed: any email is allowed for doctors.
+    // Verification is done by MCI number + admin approval instead.
+    if (role == UserRole.doctor) {
+      if (mciNumber == null || mciNumber.trim().isEmpty) {
+        throw const AppException('Enter your MCI / NMC registration number.');
+      }
+    }
+    // ────────────────────────────────────────────────────────────────────────
+
     final UserCredential cred = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
@@ -33,14 +70,26 @@ class AuthService {
     final User user = cred.user!;
     try {
       await user.updateDisplayName(name.trim());
-      await _db.collection('users').doc(user.uid).set({
+
+      // Doctors start as pending; admin must approve them.
+      final String roleValue = role == UserRole.doctor
+          ? UserRole.doctorPending.firestoreValue
+          : role.firestoreValue;
+
+      final Map<String, dynamic> userMap = {
         'name': name.trim(),
         'email': email.trim(),
-        'role': role.name,
+        'role': roleValue,
         'createdAt': FieldValue.serverTimestamp(),
-      });
+      };
+      if (role == UserRole.doctor && mciNumber != null) {
+        userMap['mciNumber'] = mciNumber.trim().toUpperCase();
+        userMap['approvedAt'] = null;
+        userMap['approvedBy'] = null;
+      }
+
+      await _db.collection('users').doc(user.uid).set(userMap);
     } catch (_) {
-      // Do not leave an account without a profile document.
       await user.delete();
       rethrow;
     }
@@ -53,9 +102,8 @@ class AuthService {
     );
   }
 
-  Future<void> sendPasswordReset(String email) {
-    return _auth.sendPasswordResetEmail(email: email.trim());
-  }
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: email.trim());
 
   Future<void> signOut() => _auth.signOut();
 

@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/user_role.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/hero_background.dart';
+import '../../../shared/widgets/app_background.dart';
+import '../../admin/admin_panel_page.dart';
 import '../../shell/main_shell.dart';
 import '../data/auth_service.dart';
 import 'login_page.dart';
+import 'pending_approval_page.dart';
 
-/// Decides what to show: login screen, or the app for the user's role.
+/// Decides what to show based on role.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -17,7 +19,7 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: AuthService.instance.authChanges,
-      builder: (BuildContext context, AsyncSnapshot<User?> authSnap) {
+      builder: (context, authSnap) {
         if (authSnap.connectionState == ConnectionState.waiting) {
           return const _StatusScreen(message: 'Loading…');
         }
@@ -26,10 +28,7 @@ class AuthGate extends StatelessWidget {
 
         return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: AuthService.instance.userDoc(user.uid),
-          builder: (
-            BuildContext context,
-            AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> docSnap,
-          ) {
+          builder: (context, docSnap) {
             if (docSnap.hasError) {
               return _StatusScreen(
                 message: AuthService.friendlyError(docSnap.error!),
@@ -43,11 +42,22 @@ class AuthGate extends StatelessWidget {
                 showSignOut: true,
               );
             }
-            final String? role = docSnap.data!.data()?['role'] as String?;
-            return MainShell(
-              key: ValueKey<String>(user.uid),
-              role: UserRole.fromString(role),
-            );
+
+            final String? roleStr =
+                docSnap.data!.data()?['role'] as String?;
+            final UserRole role = UserRoleX.fromString(roleStr);
+
+            switch (role) {
+              case UserRole.doctorPending:
+                return const PendingApprovalPage();
+              case UserRole.admin:
+                return const AdminPanelPage();
+              default:
+                return MainShell(
+                  key: ValueKey<String>(user.uid),
+                  role: role,
+                );
+            }
           },
         );
       },
@@ -69,7 +79,7 @@ class _StatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: HeroBackground(
+      body: AppBackground(
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -77,21 +87,17 @@ class _StatusScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (showProgress)
-                  const CircularProgressIndicator(color: AppColors.coral),
+                  const CircularProgressIndicator(color: AppColors.red),
                 if (showProgress) const SizedBox(height: 20),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.creamMuted),
-                ),
+                Text(message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.inkMuted)),
                 if (showSignOut) ...[
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => AuthService.instance.signOut(),
-                    child: const Text(
-                      'Sign out',
-                      style: TextStyle(color: AppColors.cream),
-                    ),
+                    child: const Text('Sign out',
+                        style: TextStyle(color: AppColors.ink)),
                   ),
                 ],
               ],

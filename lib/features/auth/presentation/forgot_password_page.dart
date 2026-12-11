@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/auth_scaffold.dart';
-import '../../../shared/widgets/coral_button.dart';
+import '../../../shared/widgets/primary_button.dart';
 import '../data/auth_service.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
@@ -83,7 +83,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             ],
             SizedBox(
               width: double.infinity,
-              child: CoralButton(
+              child: PrimaryButton(
                 label: 'Send reset link',
                 icon: Icons.send_rounded,
                 loading: _loading,

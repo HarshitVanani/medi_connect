@@ -27,11 +27,11 @@ class OptionChips extends StatelessWidget {
           selected: isSelected,
           showCheckmark: false,
           onSelected: (_) => onSelected(o),
-          selectedColor: const Color(0x33FF6B5B),
-          backgroundColor: AppColors.glass,
-          labelStyle: const TextStyle(color: AppColors.cream, fontSize: 13),
+          selectedColor: AppColors.creamDeep,
+          backgroundColor: AppColors.surface,
+          labelStyle: const TextStyle(color: AppColors.ink, fontSize: 13),
           side: BorderSide(
-            color: isSelected ? AppColors.coral : AppColors.glassBorder,
+            color: isSelected ? AppColors.red : AppColors.line,
           ),
           shape: const StadiumBorder(),
         );

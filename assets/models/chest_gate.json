@@ -1,0 +1,24 @@
+{
+  "model": "chest_gate",
+  "version": 1,
+  "classes": [
+    "chest_xray",
+    "other_xray",
+    "not_xray"
+  ],
+  "input": {
+    "size": [
+      224,
+      224
+    ],
+    "channels": "RGB",
+    "range": "0-255 float32",
+    "preprocess": "crop the centre square, resize to 224x224; no normalisation (inside the model)"
+  },
+  "accept_class": "chest_xray",
+  "accept_threshold": 0.5,
+  "messages": {
+    "other_xray": "AI reading is only available for chest X-rays.",
+    "not_xray": "This doesn't look like an X-ray."
+  }
+}

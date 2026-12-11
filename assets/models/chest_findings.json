@@ -1,0 +1,91 @@
+{
+  "model": "chest_findings",
+  "version": 2,
+  "base": "densenet121-res224-chex",
+  "labels": {
+    "consolidation": "RSNA radiologists",
+    "tb": "Shenzhen (+ RSNA pneumonia cases as not-TB)"
+  },
+  "findings": [
+    "consolidation",
+    "effusion",
+    "cardiomegaly",
+    "pneumothorax",
+    "nodule_mass",
+    "atelectasis",
+    "edema",
+    "tb",
+    "abnormal"
+  ],
+  "display": {
+    "consolidation": "Pneumonia / consolidation",
+    "effusion": "Fluid around the lung (pleural effusion)",
+    "cardiomegaly": "Enlarged heart (cardiomegaly)",
+    "pneumothorax": "Collapsed lung (pneumothorax)",
+    "nodule_mass": "Nodule or mass",
+    "atelectasis": "Partly collapsed lung area (atelectasis)",
+    "edema": "Fluid in the lungs (pulmonary oedema)",
+    "tb": "Signs of tuberculosis",
+    "abnormal": "Any abnormality"
+  },
+  "input": {
+    "shape": "[1,224,224,1] (TFLite, NHWC)",
+    "channels": "greyscale (0.299R+0.587G+0.114B)",
+    "range": "0-255 float32",
+    "preprocess": "crop the centre square, resize to 224x224"
+  },
+  "outputs": {
+    "probabilities": "tensor of shape [1,9]: sigmoid probabilities in the order of 'findings'",
+    "heatmaps": "tensor of shape [1,9,7,7]: one 7x7 map per finding",
+    "note": "The converter swaps the tensor NAMES. Always pick outputs by SHAPE."
+  },
+  "bands": {
+    "consolidation": {
+      "low": 0.096191,
+      "high": 0.669922
+    },
+    "effusion": {
+      "low": 0.028275,
+      "high": 0.389893
+    },
+    "cardiomegaly": {
+      "low": 0.007431,
+      "high": 0.081055
+    },
+    "pneumothorax": {
+      "low": 0.006878,
+      "high": 0.186646
+    },
+    "nodule_mass": {
+      "low": 0.024521,
+      "high": 0.205078
+    },
+    "atelectasis": {
+      "low": 0.033661,
+      "high": 0.299316
+    },
+    "edema": {
+      "low": 0.004299,
+      "high": 0.088318
+    },
+    "tb": {
+      "low": 0.12796,
+      "high": 0.12796
+    },
+    "abnormal": {
+      "low": 0.170898,
+      "high": 0.771484
+    }
+  },
+  "band_rule": "p < low: Unlikely \u00b7 p >= high: Likely \u00b7 otherwise: AI unsure, doctor decides",
+  "use_only_after": "chest_gate accepts the image",
+  "hidden_in_app": {
+    "tb": "failed external test (Montgomery County AUROC 0.654)"
+  },
+  "tflite": {
+    "file": "chest_findings.tflite",
+    "weights": "float16",
+    "input_output": "float32",
+    "verified": "max probability difference 0.0007 vs the trained PyTorch model"
+  }
+}

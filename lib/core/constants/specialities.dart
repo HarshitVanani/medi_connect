@@ -12,5 +12,7 @@ const List<String> kSpecialities = [
   'Neurologist',
   'Psychiatrist',
   'Diabetologist',
+  'Physiotherapy',
+  'Gastroenterologist',
   'Other',
 ];

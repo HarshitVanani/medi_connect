@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/auth_scaffold.dart';
-import '../../../shared/widgets/coral_button.dart';
+import '../../../shared/widgets/primary_button.dart';
 import '../data/auth_service.dart';
 import 'forgot_password_page.dart';
 import 'signup_page.dart';
@@ -104,7 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 child: const Text(
                   'Forgot password?',
-                  style: TextStyle(color: AppColors.creamMuted),
+                  style: TextStyle(color: AppColors.inkMuted),
                 ),
               ),
             ),
@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
             SizedBox(
               width: double.infinity,
-              child: CoralButton(
+              child: PrimaryButton(
                 label: 'Sign in',
                 icon: Icons.arrow_forward_rounded,
                 loading: _loading,
@@ -129,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 child: const Text(
                   'New here? Create an account',
-                  style: TextStyle(color: AppColors.cream),
+                  style: TextStyle(color: AppColors.ink),
                 ),
               ),
             ),

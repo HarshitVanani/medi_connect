@@ -1,0 +1,63 @@
+{
+  "threshold": 0.5,
+  "test": {
+    "images": 3324,
+    "accuracy_3class": 1.0,
+    "chest_accepted": 1.0,
+    "non_chest_rejected": 1.0,
+    "non_chest_false_accept": 0.0,
+    "auc_chest_vs_rest": 1.0
+  },
+  "phone_photo_test": {
+    "images": 3324,
+    "accuracy_3class": 1.0,
+    "chest_accepted": 1.0,
+    "non_chest_rejected": 1.0,
+    "non_chest_false_accept": 0.0,
+    "auc_chest_vs_rest": 1.0
+  },
+  "split_counts": {
+    "train": 15893,
+    "val": 3283,
+    "test": 3324
+  },
+  "sources": {
+    "bone-fracture-multi-region": {
+      "test": 302,
+      "train": 1398,
+      "val": 300
+    },
+    "brain-tumor-mri-dataset": {
+      "test": 361,
+      "train": 1769,
+      "val": 370
+    },
+    "intel-image-classification": {
+      "test": 387,
+      "train": 1744,
+      "val": 369
+    },
+    "mura": {
+      "test": 757,
+      "train": 3487,
+      "val": 756
+    },
+    "nih": {
+      "test": 888,
+      "train": 4217,
+      "val": 895
+    },
+    "pneumonia": {
+      "test": 395,
+      "train": 2250,
+      "val": 355
+    },
+    "synthetic_docs": {
+      "test": 234,
+      "train": 1028,
+      "val": 238
+    }
+  },
+  "tflite_agreement": "200/200",
+  "tensorflow": "2.21.0"
+}

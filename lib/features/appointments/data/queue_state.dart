@@ -14,12 +14,16 @@ class QueueState {
   final int nowServing; // token currently in the room (0 = nobody)
   final int servedUpTo; // highest token already called in
   final int avgMinutes; // doctor's average consultation length
+  final int priorityCount; // urgent cases given priority today (shown to patients)
+  final List<int> handledNos; // booking numbers already accepted / declined
 
   const QueueState({
     required this.lastToken,
     required this.nowServing,
     required this.servedUpTo,
     required this.avgMinutes,
+    this.priorityCount = 0,
+    this.handledNos = const <int>[],
   });
 
   static const QueueState empty = QueueState(
@@ -36,6 +40,11 @@ class QueueState {
       nowServing: (d['nowServing'] as num?)?.toInt() ?? 0,
       servedUpTo: (d['servedUpTo'] as num?)?.toInt() ?? 0,
       avgMinutes: (d['avgMinutes'] as num?)?.toInt() ?? 10,
+      priorityCount: (d['priorityCount'] as num?)?.toInt() ?? 0,
+      handledNos: ((d['handledNos'] as List<dynamic>?) ?? <dynamic>[])
+          .whereType<num>()
+          .map((num n) => n.toInt())
+          .toList(),
     );
   }
 

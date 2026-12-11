@@ -25,7 +25,7 @@ class InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppColors.coral),
+          Icon(icon, size: 20, color: AppColors.red),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -34,14 +34,14 @@ class InfoRow extends StatelessWidget {
                 Text(
                   label.toUpperCase(),
                   style: t.labelSmall?.copyWith(
-                    color: AppColors.creamMuted,
+                    color: AppColors.inkMuted,
                     letterSpacing: 1.4,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: t.bodyMedium?.copyWith(color: AppColors.cream),
+                  style: t.bodyMedium?.copyWith(color: AppColors.ink),
                 ),
               ],
             ),

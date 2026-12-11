@@ -108,8 +108,20 @@ class Prescription {
   final String diagnosis;
   final String advice;
   final String followUpDate; // yyyy-MM-dd or empty
+  final String followUpTime; // HH:mm (24h) or empty = 10:00
   final List<PrescriptionItem> items;
   final DateTime? updatedAt;
+  // Issued-prescription details (frozen when saved, printed on the PDF and
+  // shown on the pharmacist's verification page).
+  final String rxCode; // e.g. RX-7KQ2-M9PD
+  final String validUntil; // yyyy-MM-dd
+  final String doctorRegNo;
+  final String doctorDegrees;
+  final String clinicAddress;
+  final String clinicPhone;
+  final int? patientAge;
+  final String patientSex;
+  final double? patientWeightKg;
 
   const Prescription({
     required this.appointmentId,
@@ -122,8 +134,18 @@ class Prescription {
     required this.diagnosis,
     required this.advice,
     required this.followUpDate,
+    this.followUpTime = '',
     required this.items,
     this.updatedAt,
+    this.rxCode = '',
+    this.validUntil = '',
+    this.doctorRegNo = '',
+    this.doctorDegrees = '',
+    this.clinicAddress = '',
+    this.clinicPhone = '',
+    this.patientAge,
+    this.patientSex = '',
+    this.patientWeightKg,
   });
 
   factory Prescription.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -141,6 +163,16 @@ class Prescription {
       diagnosis: (d['diagnosis'] as String?) ?? '',
       advice: (d['advice'] as String?) ?? '',
       followUpDate: (d['followUpDate'] as String?) ?? '',
+      followUpTime: (d['followUpTime'] as String?) ?? '',
+      rxCode: (d['rxCode'] as String?) ?? '',
+      validUntil: (d['validUntil'] as String?) ?? '',
+      doctorRegNo: (d['doctorRegNo'] as String?) ?? '',
+      doctorDegrees: (d['doctorDegrees'] as String?) ?? '',
+      clinicAddress: (d['clinicAddress'] as String?) ?? '',
+      clinicPhone: (d['clinicPhone'] as String?) ?? '',
+      patientAge: (d['patientAge'] as num?)?.toInt(),
+      patientSex: (d['patientSex'] as String?) ?? '',
+      patientWeightKg: (d['patientWeightKg'] as num?)?.toDouble(),
       items: rawItems is List
           ? rawItems
               .map(
@@ -166,8 +198,31 @@ class Prescription {
       'diagnosis': diagnosis,
       'advice': advice,
       'followUpDate': followUpDate,
+      'followUpTime': followUpTime,
       'items': items.map((PrescriptionItem i) => i.toMap()).toList(),
       'updatedAt': FieldValue.serverTimestamp(),
+      'rxCode': rxCode,
+      'validUntil': validUntil,
+      'doctorRegNo': doctorRegNo,
+      'doctorDegrees': doctorDegrees,
+      'clinicAddress': clinicAddress,
+      'clinicPhone': clinicPhone,
+      if (patientAge != null) 'patientAge': patientAge,
+      'patientSex': patientSex,
+      if (patientWeightKg != null) 'patientWeightKg': patientWeightKg,
     };
+  }
+
+  /// Exact moment of the re-checkup (date + time; 10:00 AM if no time set).
+  DateTime? get followUpAt {
+    final DateTime? d = DateTime.tryParse(followUpDate);
+    if (d == null) return null;
+    int h = 10, m = 0;
+    final List<String> parts = followUpTime.split(':');
+    if (parts.length == 2) {
+      h = int.tryParse(parts[0]) ?? 10;
+      m = int.tryParse(parts[1]) ?? 0;
+    }
+    return DateTime(d.year, d.month, d.day, h, m);
   }
 }

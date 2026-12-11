@@ -17,12 +17,42 @@ class PrescriptionRepository {
 
   Future<void> save(Prescription p) => _col.doc(p.appointmentId).set(p.toMap());
 
+  /// True if the WhatsApp prescription message was already sent for this visit.
+  Future<bool> messageAlreadySent(String appointmentId) async {
+    final DocumentSnapshot<Map<String, dynamic>> doc =
+        await _col.doc(appointmentId).get();
+    return doc.data()?['messageSentAt'] != null;
+  }
+
+  Future<void> markMessageSent(String appointmentId) => _col
+      .doc(appointmentId)
+      .update(<String, dynamic>{'messageSentAt': FieldValue.serverTimestamp()});
+
   /// A patient's prescriptions (their receipts).
   Stream<List<Prescription>> watchForPatient(String patientUid) {
     return _col.where('patientUid', isEqualTo: patientUid).snapshots().map(
           (QuerySnapshot<Map<String, dynamic>> s) =>
               s.docs.map(Prescription.fromDoc).toList(),
         );
+  }
+
+  /// Other re-checkups this doctor already set for [date] at [time]
+  /// (to warn about two patients in the same slot).
+  Future<List<Prescription>> recheckSlotTaken({
+    required String doctorUid,
+    required String date,
+    required String time,
+    required String exceptAppointmentId,
+  }) async {
+    final QuerySnapshot<Map<String, dynamic>> snap =
+        await _col.where('doctorUid', isEqualTo: doctorUid).get();
+    return snap.docs
+        .map(Prescription.fromDoc)
+        .where((Prescription p) =>
+            p.appointmentId != exceptAppointmentId &&
+            p.followUpDate == date &&
+            (p.followUpTime.isEmpty ? '10:00' : p.followUpTime) == time)
+        .toList();
   }
 
   /// How often this doctor has prescribed each medicine (lowercase name to

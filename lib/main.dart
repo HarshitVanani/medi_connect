@@ -8,8 +8,8 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Light status-bar icons because the whole app has a dark background.
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  // Dark status-bar icons because the whole app has a white background.
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -27,7 +27,7 @@ class MediConnectApp extends StatelessWidget {
     return MaterialApp(
       title: 'MediConnect',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: const AuthGate(),
     );
   }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/name_utils.dart';
+
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/coral_button.dart';
-import '../../../shared/widgets/glass_card.dart';
+import '../../../core/utils/date_utils.dart';
+import '../../../shared/widgets/primary_button.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/doctor.dart';
@@ -37,23 +40,23 @@ class DoctorProfileTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Profile',
+                  'Doctor profile',
                   style: t.displaySmall?.copyWith(
-                    color: AppColors.cream,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w300,
                   ),
                 ),
                 const SizedBox(height: 24),
-                GlassCard(
+                AppCard(
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 30,
-                        backgroundColor: AppColors.coral,
+                        backgroundColor: AppColors.red,
                         child: Text(
                           initial,
                           style: const TextStyle(
-                            color: AppColors.navy,
+                            color: AppColors.onRed,
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
                           ),
@@ -65,9 +68,9 @@ class DoctorProfileTab extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              shownName.isEmpty ? 'Your name' : shownName,
+                              shownName.isEmpty ? 'Your name' : withDr(shownName),
                               style: t.titleMedium?.copyWith(
-                                color: AppColors.cream,
+                                color: AppColors.ink,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -76,14 +79,14 @@ class DoctorProfileTab extends StatelessWidget {
                                   ? doctor.speciality
                                   : (user.email ?? ''),
                               style: t.bodySmall?.copyWith(
-                                color: AppColors.creamMuted,
+                                color: AppColors.inkMuted,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               'DOCTOR',
                               style: t.labelSmall?.copyWith(
-                                color: AppColors.coral,
+                                color: AppColors.red,
                                 letterSpacing: 1.6,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -104,30 +107,30 @@ class DoctorProfileTab extends StatelessWidget {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: AppColors.coral),
+                      child: CircularProgressIndicator(color: AppColors.red),
                     ),
                   )
                 else if (doctor == null)
-                  GlassCard(
+                  AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Complete your professional profile',
                           style: t.titleMedium?.copyWith(
-                            color: AppColors.cream,
+                            color: AppColors.ink,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Patients cannot find or book you until your speciality, city and clinic number are added.',
-                          style: t.bodySmall?.copyWith(color: AppColors.creamMuted),
+                          style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
-                          child: CoralButton(
+                          child: PrimaryButton(
                             label: 'Complete profile',
                             icon: Icons.arrow_forward_rounded,
                             onPressed: () => Navigator.of(context).push(
@@ -141,7 +144,7 @@ class DoctorProfileTab extends StatelessWidget {
                     ),
                   )
                 else ...[
-                  GlassCard(
+                  AppCard(
                     child: Column(
                       children: [
                         InfoRow(
@@ -165,9 +168,21 @@ class DoctorProfileTab extends StatelessWidget {
                           value: doctor.phone,
                         ),
                         InfoRow(
+                          icon: Icons.schedule_rounded,
+                          label: 'Clinic hours',
+                          value: doctor.hasHours
+                              ? '${prettyTime(doctor.openTime)} – ${prettyTime(doctor.closeTime)}'
+                              : '',
+                        ),
+                        InfoRow(
                           icon: Icons.school_outlined,
                           label: 'Degrees',
                           value: doctor.degrees,
+                        ),
+                        InfoRow(
+                          icon: Icons.verified_outlined,
+                          label: 'Registration no.',
+                          value: doctor.regNo,
                         ),
                         InfoRow(
                           icon: Icons.account_balance_outlined,
@@ -197,8 +212,8 @@ class DoctorProfileTab extends StatelessWidget {
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit profile'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.cream,
-                      side: const BorderSide(color: AppColors.glassBorder),
+                      foregroundColor: AppColors.ink,
+                      side: const BorderSide(color: AppColors.line),
                       shape: const StadiumBorder(),
                       minimumSize: const Size.fromHeight(52),
                     ),
@@ -210,8 +225,8 @@ class DoctorProfileTab extends StatelessWidget {
                   icon: const Icon(Icons.logout_rounded),
                   label: const Text('Sign out'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.cream,
-                    side: const BorderSide(color: AppColors.glassBorder),
+                    foregroundColor: AppColors.ink,
+                    side: const BorderSide(color: AppColors.line),
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(52),
                   ),

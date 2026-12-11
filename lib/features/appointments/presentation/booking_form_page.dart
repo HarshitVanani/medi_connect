@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/widgets/auth_scaffold.dart';
-import '../../../shared/widgets/coral_button.dart';
+import '../../../shared/widgets/option_chips.dart';
+import '../../../shared/widgets/primary_button.dart';
 import '../../auth/data/auth_service.dart';
 import '../../doctors/data/doctor.dart';
 import '../../shell/shell_navigation.dart';
@@ -13,8 +14,13 @@ import '../data/appointment_repository.dart';
 /// Patient fills in details and sends a booking request to a doctor.
 class BookingFormPage extends StatefulWidget {
   final Doctor doctor;
+  final String initialVisitType;
 
-  const BookingFormPage({super.key, required this.doctor});
+  const BookingFormPage({
+    super.key,
+    required this.doctor,
+    this.initialVisitType = VisitType.inPerson,
+  });
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -24,11 +30,15 @@ class _BookingFormPageState extends State<BookingFormPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   final TextEditingController _contact = TextEditingController();
+  final TextEditingController _age = TextEditingController();
+  final TextEditingController _weight = TextEditingController();
+  String _sex = '';
   final TextEditingController _address = TextEditingController();
   final TextEditingController _city = TextEditingController();
   final TextEditingController _pincode = TextEditingController();
   final TextEditingController _issue = TextEditingController();
   final TextEditingController _previousDoctor = TextEditingController();
+  late String _visitType;
   bool _previousVisit = false;
   bool _loading = false;
   String? _error;
@@ -36,6 +46,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
   @override
   void initState() {
     super.initState();
+    _visitType = widget.initialVisitType;
     _name = TextEditingController(
       text: AuthService.instance.currentUser?.displayName ?? '',
     );
@@ -50,11 +61,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
     _pincode.dispose();
     _issue.dispose();
     _previousDoctor.dispose();
+    _age.dispose();
+    _weight.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_sex.isEmpty) {
+      setState(() => _error = 'Please select the patient\'s sex (needed on the prescription).');
+      return;
+    }
     final String? uid = AuthService.instance.currentUser?.uid;
     if (uid == null) return;
 
@@ -79,6 +96,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
         previousDoctor: _previousVisit ? _previousDoctor.text.trim() : '',
         date: todayKey(),
         status: AppointmentStatus.pending,
+        visitType: _visitType,
+        patientAge: int.tryParse(_age.text.trim()),
+        patientSex: _sex,
+        patientWeightKg: double.tryParse(_weight.text.trim()),
       );
       await AppointmentRepository.instance.book(appointment);
 
@@ -111,6 +132,23 @@ class _BookingFormPageState extends State<BookingFormPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              'VISIT TYPE',
+              style: t.labelSmall?.copyWith(
+                color: AppColors.inkMuted,
+                letterSpacing: 1.6,
+              ),
+            ),
+            const SizedBox(height: 10),
+            OptionChips(
+              options: const ['In-person', 'Video visit'],
+              selected: _visitType == VisitType.video ? 'Video visit' : 'In-person',
+              onSelected: (String s) => setState(() {
+                _visitType =
+                    s == 'Video visit' ? VisitType.video : VisitType.inPerson;
+              }),
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
@@ -120,6 +158,69 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
               validator: (String? v) =>
                   (v == null || v.trim().length < 2) ? 'Enter the patient name' : null,
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _age,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Age (years)',
+                      prefixIcon: Icon(Icons.cake_outlined),
+                    ),
+                    validator: (String? v) {
+                      final int? n = int.tryParse((v ?? '').trim());
+                      if (n == null || n < 0 || n > 120) return 'Enter 0–120';
+                      return null;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _weight,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: (int.tryParse(_age.text.trim()) ?? 99) < 12
+                          ? 'Weight (kg)'
+                          : 'Weight (kg, optional)',
+                      prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                    ),
+                    validator: (String? v) {
+                      final String t = (v ?? '').trim();
+                      final int age = int.tryParse(_age.text.trim()) ?? 99;
+                      if (t.isEmpty) {
+                        return age < 12 ? 'Needed for children' : null;
+                      }
+                      final double? w = double.tryParse(t);
+                      if (w == null || w <= 0 || w > 300) return 'Enter a valid weight';
+                      return null;
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final String s in const <String>['Male', 'Female', 'Other'])
+                  ChoiceChip(
+                    label: Text(s),
+                    selected: _sex == s,
+                    onSelected: (_) => setState(() => _sex = s),
+                    selectedColor: AppColors.red,
+                    labelStyle: TextStyle(
+                      color: _sex == s ? AppColors.onRed : AppColors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    showCheckmark: false,
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -193,7 +294,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 Expanded(
                   child: Text(
                     'Visited a doctor for this before?',
-                    style: t.bodyMedium?.copyWith(color: AppColors.cream),
+                    style: t.bodyMedium?.copyWith(color: AppColors.ink),
                   ),
                 ),
                 Switch(
@@ -224,7 +325,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
             ],
             SizedBox(
               width: double.infinity,
-              child: CoralButton(
+              child: PrimaryButton(
                 label: 'Send request',
                 icon: Icons.send_rounded,
                 loading: _loading,

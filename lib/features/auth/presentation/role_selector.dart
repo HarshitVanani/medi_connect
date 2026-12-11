@@ -56,21 +56,21 @@ class _RoleChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? const Color(0x33FF6B5B) : AppColors.glass,
+          color: selected ? AppColors.creamDeep : AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? AppColors.coral : AppColors.glassBorder,
+            color: selected ? AppColors.red : AppColors.line,
             width: selected ? 1.5 : 1,
           ),
         ),
         child: Column(
           children: [
-            Icon(icon, color: selected ? AppColors.coral : AppColors.cream),
+            Icon(icon, color: selected ? AppColors.red : AppColors.ink),
             const SizedBox(height: 6),
             Text(
               label,
               style: TextStyle(
-                color: AppColors.cream,
+                color: AppColors.ink,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),

@@ -1,0 +1,213 @@
+{
+  "test": [
+    {
+      "finding": "consolidation",
+      "n": 4633,
+      "positives": 1615,
+      "AUROC": 0.8580786693666689,
+      "AUROC_95CI": "0.848\u20130.867",
+      "sensitivity": 0.9535603715170279,
+      "specificity": 0.9559310801855534,
+      "likely_correct": 0.8207547169811321,
+      "unlikely_correct": 0.9520460358056266,
+      "unsure_share": 0.5022663500971293
+    },
+    {
+      "finding": "effusion",
+      "n": 17071,
+      "positives": 1976,
+      "AUROC": 0.8600564508450529,
+      "AUROC_95CI": "0.852\u20130.867",
+      "sensitivity": 0.9524291497975709,
+      "specificity": 0.9481285193772773,
+      "likely_correct": 0.5163681284743669,
+      "unlikely_correct": 0.9873127277635309,
+      "unsure_share": 0.47114990334485385
+    },
+    {
+      "finding": "cardiomegaly",
+      "n": 17071,
+      "positives": 429,
+      "AUROC": 0.8908864139906083,
+      "AUROC_95CI": "0.875\u20130.904",
+      "sensitivity": 0.9370629370629371,
+      "specificity": 0.9468212955173657,
+      "likely_correct": 0.20342034203420342,
+      "unlikely_correct": 0.9973206311402203,
+      "unsure_share": 0.3446195301974108
+    },
+    {
+      "finding": "pneumothorax",
+      "n": 17071,
+      "positives": 821,
+      "AUROC": 0.8216283706549236,
+      "AUROC_95CI": "0.809\u20130.835",
+      "sensitivity": 0.9561510353227771,
+      "specificity": 0.9439384615384615,
+      "likely_correct": 0.23122362869198312,
+      "unlikely_correct": 0.9928543072647876,
+      "unsure_share": 0.6354636518071584
+    },
+    {
+      "finding": "nodule_mass",
+      "n": 17071,
+      "positives": 1718,
+      "AUROC": 0.7498609934451386,
+      "AUROC_95CI": "0.740\u20130.762",
+      "sensitivity": 0.9790454016298021,
+      "specificity": 0.9456132351983326,
+      "likely_correct": 0.3562066306861989,
+      "unlikely_correct": 0.9823008849557522,
+      "unsure_share": 0.8048737625212349
+    },
+    {
+      "finding": "atelectasis",
+      "n": 17071,
+      "positives": 1798,
+      "AUROC": 0.776115338583425,
+      "AUROC_95CI": "0.765\u20130.786",
+      "sensitivity": 0.9505005561735261,
+      "specificity": 0.9476199829764944,
+      "likely_correct": 0.34047815333882936,
+      "unlikely_correct": 0.9830346930995044,
+      "unsure_share": 0.621639036963271
+    },
+    {
+      "finding": "edema",
+      "n": 17071,
+      "positives": 397,
+      "AUROC": 0.8926938393958044,
+      "AUROC_95CI": "0.879\u20130.906",
+      "sensitivity": 0.9672544080604534,
+      "specificity": 0.9572987885330455,
+      "likely_correct": 0.176878612716763,
+      "unlikely_correct": 0.9986088817549492,
+      "unsure_share": 0.40190967137250305
+    },
+    {
+      "finding": "tb",
+      "n": 1718,
+      "positives": 49,
+      "AUROC": 0.9979763025641653,
+      "AUROC_95CI": "0.996\u20130.999",
+      "sensitivity": 1.0,
+      "specificity": 0.975434391851408,
+      "likely_correct": 0.5444444444444444,
+      "unlikely_correct": 1.0,
+      "unsure_share": 0.0
+    },
+    {
+      "finding": "abnormal",
+      "n": 17174,
+      "positives": 7973,
+      "AUROC": 0.7667647002252862,
+      "AUROC_95CI": "0.760\u20130.773",
+      "sensitivity": 0.9561018437225637,
+      "specificity": 0.9493533311596566,
+      "likely_correct": 0.7876993166287016,
+      "unlikely_correct": 0.860223642172524,
+      "unsure_share": 0.7263887271456854
+    }
+  ],
+  "nih_mean_auroc": 0.8356171537545174,
+  "external": {
+    "consolidation": {
+      "AUROC": 0.9036685861464818,
+      "sensitivity": 0.9548326702550901,
+      "specificity": 1.0
+    },
+    "abnormal": {
+      "AUROC": 0.6790202595769851,
+      "sensitivity": 0.9850222326234496,
+      "specificity": 0.9583070120025269
+    },
+    "tb_montgomery": {
+      "AUROC": 0.6535560344827587,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "n": 138
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3126318300076624,
+      "val_mean_auroc": 0.819023689019967,
+      "consolidation": 0.8430822788724945,
+      "effusion": 0.840727318066053,
+      "cardiomegaly": 0.8666139094550309,
+      "pneumothorax": 0.7996031000063258,
+      "nodule_mass": 0.6837341527743387,
+      "atelectasis": 0.7557713852006209,
+      "edema": 0.8387864230272503,
+      "tb": 0.9929473993535116,
+      "abnormal": 0.749947234424077
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2600417219485219,
+      "val_mean_auroc": 0.8315281194544946,
+      "consolidation": 0.8529447966348028,
+      "effusion": 0.850231244184475,
+      "cardiomegaly": 0.8953070356434842,
+      "pneumothorax": 0.8060475217733283,
+      "nodule_mass": 0.6990691279300693,
+      "atelectasis": 0.7667350287120591,
+      "edema": 0.8630925719816434,
+      "tb": 0.9941669115486336,
+      "abnormal": 0.756158836681956
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.25344134857767653,
+      "val_mean_auroc": 0.8348773493583962,
+      "consolidation": 0.8545274738230382,
+      "effusion": 0.8563649061168261,
+      "cardiomegaly": 0.8917222963951935,
+      "pneumothorax": 0.8101139078961658,
+      "nodule_mass": 0.7054595149113158,
+      "atelectasis": 0.7759054657064924,
+      "edema": 0.8640531756612249,
+      "tb": 0.9955186600058772,
+      "abnormal": 0.7602307437094314
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.24953297062118063,
+      "val_mean_auroc": 0.8378252575285832,
+      "consolidation": 0.8560403056507698,
+      "effusion": 0.8586711990945659,
+      "cardiomegaly": 0.8989248695230004,
+      "pneumothorax": 0.8158289589741201,
+      "nodule_mass": 0.7101749601949157,
+      "atelectasis": 0.778130735499861,
+      "edema": 0.8644551350811737,
+      "tb": 0.9966059359388775,
+      "abnormal": 0.7615952177999649
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.24734218402106772,
+      "val_mean_auroc": 0.8385525392340019,
+      "consolidation": 0.8555425666478337,
+      "effusion": 0.8593549096631183,
+      "cardiomegaly": 0.9000305862361937,
+      "pneumothorax": 0.8157820748546555,
+      "nodule_mass": 0.7115856066796634,
+      "atelectasis": 0.7793738263884313,
+      "edema": 0.8665136895941103,
+      "tb": 0.9962239200705261,
+      "abnormal": 0.7625656729714829
+    }
+  ],
+  "sizes": {
+    "train": 80986,
+    "val": 16947,
+    "test": 17174,
+    "external_children": 5856,
+    "external_montgomery": 138
+  },
+  "device": "cuda",
+  "epochs": 5,
+  "rsna_labels": true
+}

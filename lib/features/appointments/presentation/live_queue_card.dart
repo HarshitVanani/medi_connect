@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/glass_card.dart';
+import '../../../core/theme/visit_palette.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../data/appointment.dart';
 import '../data/appointment_repository.dart';
 import '../data/queue_state.dart';
@@ -24,6 +25,7 @@ class LiveQueueCard extends StatelessWidget {
       ),
       builder: (BuildContext context, AsyncSnapshot<QueueState> snap) {
         final TextTheme t = Theme.of(context).textTheme;
+        final VisitPalette pal = VisitPalette.of(appointment.isVideo);
         final QueueState q = snap.data ?? QueueState.empty;
         final QueueEstimate e = q.estimateFor(token);
         final bool myTurn =
@@ -34,7 +36,9 @@ class LiveQueueCard extends StatelessWidget {
         if (snap.hasError) {
           message = 'Live updates are unavailable right now.';
         } else if (myTurn) {
-          message = "It's your turn. Please go in.";
+          message = appointment.isVideo
+              ? "It's your turn. Answer the doctor's WhatsApp video call."
+              : "It's your turn. Please go in.";
         } else if (e.peopleAhead == 0) {
           message = "You're next. Please be ready.";
         } else {
@@ -42,7 +46,9 @@ class LiveQueueCard extends StatelessWidget {
           message = '${e.peopleAhead} $who ahead · about ${e.minutes} min';
         }
 
-        return GlassCard(
+        return AppCard(
+          color: pal.surface,
+          borderColor: pal.line,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -52,14 +58,14 @@ class LiveQueueCard extends StatelessWidget {
                   Text(
                     'LIVE QUEUE',
                     style: t.labelSmall?.copyWith(
-                      color: AppColors.creamMuted,
+                      color: AppColors.inkMuted,
                       letterSpacing: 1.6,
                     ),
                   ),
                   Text(
                     '● LIVE',
                     style: t.labelSmall?.copyWith(
-                      color: AppColors.coral,
+                      color: pal.accent,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -72,52 +78,52 @@ class LiveQueueCard extends StatelessWidget {
                     Text(
                       'NOW SERVING',
                       style: t.labelSmall?.copyWith(
-                        color: AppColors.creamMuted,
+                        color: AppColors.inkMuted,
                         letterSpacing: 2,
                       ),
                     ),
                     Text(
                       q.nowServing > 0 ? '${q.nowServing}' : '—',
                       style: t.displayLarge?.copyWith(
-                        color: AppColors.cream,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Divider(color: AppColors.glassBorder),
+              Divider(color: pal.line),
               const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Your token',
-                    style: t.bodyMedium?.copyWith(color: AppColors.creamMuted),
+                    style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                   ),
                   Text(
                     '#$token',
                     style: t.headlineMedium?.copyWith(
-                      color: AppColors.coral,
+                      color: pal.accent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              _Dots(token: token, queue: q),
+              _Dots(token: token, queue: q, accent: pal.accent),
               const SizedBox(height: 12),
               Text(
                 message,
                 style: t.bodyMedium?.copyWith(
-                  color: AppColors.cream,
+                  color: AppColors.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 "Estimate based on this doctor's average of ${q.avgMinutes} min per patient.",
-                style: t.bodySmall?.copyWith(color: AppColors.creamMuted),
+                style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
               ),
             ],
           ),
@@ -131,8 +137,9 @@ class LiveQueueCard extends StatelessWidget {
 class _Dots extends StatelessWidget {
   final int token;
   final QueueState queue;
+  final Color accent;
 
-  const _Dots({required this.token, required this.queue});
+  const _Dots({required this.token, required this.queue, required this.accent});
 
   @override
   Widget build(BuildContext context) {
@@ -143,14 +150,14 @@ class _Dots extends StatelessWidget {
       Color color;
       double size = 10;
       if (n == token) {
-        color = AppColors.coral;
+        color = accent;
         size = 14;
       } else if (n == queue.nowServing) {
-        color = AppColors.cream;
+        color = AppColors.ink;
       } else if (n <= queue.servedUpTo) {
         color = AppColors.success;
       } else {
-        color = const Color(0x33FFFFFF);
+        color = AppColors.line;
       }
       dots.add(
         AnimatedContainer(

@@ -1,12 +1,17 @@
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/specialities.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../../shared/widgets/auth_scaffold.dart';
-import '../../../shared/widgets/coral_button.dart';
+import '../../../shared/widgets/primary_button.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/doctor.dart';
 import '../data/doctor_repository.dart';
+import 'signature_pad_page.dart';
 
 /// Doctor fills in (or edits) the professional profile patients will see.
 class DoctorProfileFormPage extends StatefulWidget {
@@ -29,6 +34,10 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
   late final TextEditingController _experience;
   late final TextEditingController _about;
   String? _speciality;
+  String _open = ''; // HH:mm
+  String _close = '';
+  String _regNo = '';
+  String _signature = ''; // base64 PNG
   bool _loading = false;
   String? _error;
 
@@ -38,6 +47,21 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
     final Doctor? d = widget.existing;
     final String accountName = AuthService.instance.currentUser?.displayName ?? '';
     _name = TextEditingController(text: d?.name ?? accountName);
+    _open = d?.openTime ?? '';
+    _close = d?.closeTime ?? '';
+    _regNo = d?.regNo ?? '';
+    _signature = d?.signaturePng ?? '';
+    // Registration number comes from sign-up (checked by the admin).
+    final String? uid = AuthService.instance.currentUser?.uid;
+    if (uid != null) {
+      FirebaseFirestore.instance.collection('users').doc(uid).get().then(
+        (DocumentSnapshot<Map<String, dynamic>> u) {
+          final String n = (u.data()?['mciNumber'] as String?) ?? '';
+          if (n.isNotEmpty && mounted) setState(() => _regNo = n);
+        },
+        onError: (Object e) => debugPrint('MEDICONNECT ERROR (reg no): $e'),
+      );
+    }
     _city = TextEditingController(text: d?.city ?? '');
     _address = TextEditingController(text: d?.clinicAddress ?? '');
     _phone = TextEditingController(text: d?.phone ?? '');
@@ -68,7 +92,39 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
   String? _required(String? v, String message) =>
       (v == null || v.trim().isEmpty) ? message : null;
 
+  Widget _timeButton(String label, String value, ValueChanged<String> onPick) {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final List<String> p = value.split(':');
+        final TimeOfDay initial = p.length == 2
+            ? TimeOfDay(hour: int.tryParse(p[0]) ?? 10, minute: int.tryParse(p[1]) ?? 0)
+            : TimeOfDay(hour: label == 'Opens' ? 10 : 18, minute: 0);
+        final TimeOfDay? t = await showTimePicker(
+          context: context,
+          initialTime: initial,
+          helpText: 'Clinic $label'.toUpperCase(),
+        );
+        if (t != null) {
+          onPick('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+        }
+      },
+      icon: const Icon(Icons.schedule_rounded),
+      label: Text(value.isEmpty ? '$label: set' : '$label: ${prettyTime(value)}'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.ink,
+        side: const BorderSide(color: AppColors.line),
+        shape: const StadiumBorder(),
+        minimumSize: const Size.fromHeight(50),
+      ),
+    );
+  }
+
   Future<void> _save() async {
+    if (_open.isNotEmpty && _close.isNotEmpty &&
+        (Doctor.minutesOf(_close) ?? 0) <= (Doctor.minutesOf(_open) ?? 0)) {
+      setState(() => _error = 'Closing time must be after opening time.');
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
     final String? uid = AuthService.instance.currentUser?.uid;
     if (uid == null) return;
@@ -89,6 +145,10 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
         college: _college.text.trim(),
         about: _about.text.trim(),
         experienceYears: int.parse(_experience.text.trim()),
+        openTime: _open,
+        closeTime: _close,
+        regNo: _regNo,
+        signaturePng: _signature,
       );
       await DoctorRepository.instance.save(uid, doctor);
       if (mounted) Navigator.of(context).pop();
@@ -125,7 +185,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
             DropdownButtonFormField<String>(
               initialValue: _speciality,
               isExpanded: true,
-              dropdownColor: AppColors.navy,
+              dropdownColor: AppColors.white,
               decoration: const InputDecoration(
                 labelText: 'Speciality',
                 prefixIcon: Icon(Icons.local_hospital_outlined),
@@ -205,6 +265,81 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
               },
             ),
             const SizedBox(height: 16),
+            Text('Registration & signature',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.inkMuted)),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _regNo.isEmpty
+                        ? 'Registration no.: not found (it comes from your sign-up)'
+                        : 'Registration no.: $_regNo',
+                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink),
+                  ),
+                  const SizedBox(height: 10),
+                  if (_signature.isNotEmpty)
+                    Container(
+                      height: 70,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: Image.memory(base64Decode(_signature), fit: BoxFit.contain),
+                    ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final String? sig = await Navigator.of(context).push<String>(
+                        MaterialPageRoute<String>(builder: (_) => const SignaturePadPage()),
+                      );
+                      if (sig != null && mounted) setState(() => _signature = sig);
+                    },
+                    icon: const Icon(Icons.draw_outlined),
+                    label: Text(_signature.isEmpty ? 'Draw your signature' : 'Redraw signature'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.red,
+                      side: const BorderSide(color: AppColors.red),
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Clinic hours',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.inkMuted)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: _timeButton('Opens', _open, (String v) => setState(() => _open = v))),
+                const SizedBox(width: 10),
+                Expanded(child: _timeButton('Closes', _close, (String v) => setState(() => _close = v))),
+              ],
+            ),
+            if (_open.isNotEmpty && _close.isNotEmpty &&
+                (Doctor.minutesOf(_close) ?? 0) <= (Doctor.minutesOf(_open) ?? 0))
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('Closing time must be after opening time.',
+                    style: TextStyle(color: AppColors.danger)),
+              ),
+            const SizedBox(height: 4),
+            Text(
+              'Used for re-checkup times: follow-ups can only be set while the clinic is open.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _about,
               maxLines: 3,
@@ -221,7 +356,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
             ],
             SizedBox(
               width: double.infinity,
-              child: CoralButton(
+              child: PrimaryButton(
                 label: 'Save profile',
                 icon: Icons.check_rounded,
                 loading: _loading,

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
-class CoralButton extends StatelessWidget {
+class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool loading;
 
-  const CoralButton({
+  const PrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
@@ -23,10 +23,10 @@ class CoralButton extends StatelessWidget {
       child: FilledButton(
         onPressed: loading ? null : onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.coral,
-          foregroundColor: AppColors.navy,
-          disabledBackgroundColor: const Color(0x99FF6B5B),
-          disabledForegroundColor: AppColors.navy,
+          backgroundColor: AppColors.red,
+          foregroundColor: AppColors.onRed,
+          disabledBackgroundColor: AppColors.redDisabled,
+          disabledForegroundColor: AppColors.onRed,
           shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 28),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -37,7 +37,7 @@ class CoralButton extends StatelessWidget {
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: AppColors.navy,
+                  color: AppColors.onRed,
                 ),
               )
             : Row(
