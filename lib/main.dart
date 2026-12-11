@@ -4,19 +4,22 @@ import 'package:flutter/services.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/auth_gate.dart';
+import 'features/splash/splash_intro.dart';
 import 'firebase_options.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Dark status-bar icons because the whole app has a white background.
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+  runApp(const MediConnectApp());
+}
 
-  await Firebase.initializeApp(
+/// Connects to Firebase; runs while the opening animation plays.
+Future<void> startFirebase() async {
+  final FirebaseApp app = await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  debugPrint('Firebase connected: ${Firebase.app().options.projectId}');
-
-  runApp(const MediConnectApp());
+  debugPrint('Firebase connected: ${app.options.projectId}');
 }
 
 class MediConnectApp extends StatelessWidget {
@@ -28,7 +31,7 @@ class MediConnectApp extends StatelessWidget {
       title: 'MediConnect',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const AuthGate(),
+      home: SplashIntro(start: startFirebase, next: () => const AuthGate()),
     );
   }
 }
