@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../notifications/push_service.dart';
 
 import '../../../core/constants/user_role.dart';
 import '../../../core/errors/app_exception.dart';
@@ -105,7 +106,10 @@ class AuthService {
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email.trim());
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await PushService.forgetDevice();
+    await _auth.signOut();
+  }
 
   static String friendlyError(Object error) {
     if (error is AppException) return error.message;

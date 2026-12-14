@@ -79,6 +79,13 @@ class PrescriptionRepository {
     return list;
   }
 
+  /// All prescriptions this doctor issued (for practice analytics).
+  Future<List<Prescription>> forDoctor(String doctorUid) async {
+    final QuerySnapshot<Map<String, dynamic>> snap =
+        await _col.where('doctorUid', isEqualTo: doctorUid).limit(1000).get();
+    return snap.docs.map(Prescription.fromDoc).toList();
+  }
+
   /// How often this doctor has prescribed each medicine (lowercase name to
   /// count). Used to rank their favourite medicines first in suggestions.
   Future<Map<String, int>> usageCounts(String doctorUid) async {

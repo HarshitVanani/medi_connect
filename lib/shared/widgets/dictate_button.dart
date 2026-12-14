@@ -5,6 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../features/transcribe/medical_text.dart';
+import '../../features/transcribe/medical_text_indic.dart';
 
 /// Language used by every [DictateButton] on screen.
 class Dictation {
@@ -135,9 +136,14 @@ class _DictateButtonState extends State<DictateButton> {
     if (!mounted) return;
     final String sep = _before.isEmpty || _before.endsWith(' ') || _before.endsWith('\n') ? '' : ' ';
     // English: fix medical words, doses and abbreviations once the stretch is final.
-    final String words = r.finalResult && Dictation.locale.value == 'en_IN'
-        ? MedicalText.correct(r.recognizedWords).text
-        : r.recognizedWords;
+    final String loc = Dictation.locale.value;
+    final String words = !r.finalResult
+        ? r.recognizedWords
+        : loc == 'en_IN'
+            ? MedicalText.correct(r.recognizedWords).text
+            : (loc == 'hi_IN' || loc == 'gu_IN')
+                ? MedicalTextIndic.correct(r.recognizedWords).text
+                : r.recognizedWords;
     final String full = '$_before$sep$words';
     widget.controller.value = TextEditingValue(
       text: full,

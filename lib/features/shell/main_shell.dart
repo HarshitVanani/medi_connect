@@ -18,6 +18,7 @@ import '../prescriptions/presentation/documents_page.dart';
 import '../profile/profile_page.dart';
 import '../reports/presentation/doctor_reports_page.dart';
 import '../search/search_page.dart';
+import '../notifications/push_service.dart';
 import 'shell_navigation.dart';
 
 /// Holds the bottom navigation. Patients and doctors get different tabs.
@@ -40,6 +41,7 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     ShellNavigation.requestedTab.addListener(_onTabRequested);
+    PushService.start(); // register this phone for appointment alerts
   }
 
   @override

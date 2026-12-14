@@ -1,0 +1,11 @@
+{
+  "name": "mediconnect-functions",
+  "description": "MediConnect push notifications (appointment, OPD queue, report, prescription)",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.1.0"
+  },
+  "private": true
+}

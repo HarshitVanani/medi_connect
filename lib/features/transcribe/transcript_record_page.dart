@@ -11,6 +11,7 @@ import '../appointments/data/appointment.dart';
 import '../auth/data/auth_service.dart';
 import 'continuous_speech.dart';
 import 'medical_text.dart';
+import 'medical_text_indic.dart';
 import 'transcript_model.dart';
 import 'transcript_repository.dart';
 
@@ -115,8 +116,9 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
   void _onFinal(String words) {
     if (!mounted) return;
     String text = words;
-    if (_english) {
-      final MedicalTextResult r = MedicalText.correct(words);
+    final bool indic = _lang.code == 'hi_IN' || _lang.code == 'gu_IN';
+    if (_english || indic) {
+      final MedicalTextResult r = _english ? MedicalText.correct(words) : MedicalTextIndic.correct(words);
       text = r.text;
       _fixes.insertAll(0, r.fixes.where((MedicalFix f) => f.fixed != 'follow-up'));
       if (_fixes.length > 12) _fixes.removeRange(12, _fixes.length);

@@ -10,6 +10,8 @@ import '../../appointments/data/appointment.dart';
 import '../../appointments/data/appointment_repository.dart';
 import '../../auth/data/auth_service.dart';
 import '../../shell/shell_navigation.dart';
+import '../../../shared/widgets/responsive.dart';
+import 'doctor_analytics_page.dart';
 
 /// Doctor Home: today at a glance.
 class DoctorHomePage extends StatelessWidget {
@@ -116,6 +118,23 @@ class DoctorHomePage extends StatelessWidget {
                     label: 'Open OPD queue',
                     icon: Icons.arrow_forward_rounded,
                     onPressed: () => ShellNavigation.requestedTab.value = 1,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      AppRoute<void>(builder: (_) => DoctorAnalyticsPage(doctorUid: user.uid)),
+                    ),
+                    icon: const Icon(Icons.insights_rounded),
+                    label: const Text('Practice analytics'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.red,
+                      side: const BorderSide(color: AppColors.red),
+                      shape: const StadiumBorder(),
+                      minimumSize: const Size.fromHeight(50),
+                    ),
                   ),
                 ),
               ],

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/auth_gate.dart';
+import 'features/notifications/push_service.dart';
 import 'features/splash/splash_intro.dart';
 import 'firebase_options.dart';
 
@@ -30,6 +31,7 @@ class MediConnectApp extends StatelessWidget {
     return MaterialApp(
       title: 'MediConnect',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: PushService.messengerKey,
       theme: AppTheme.light,
       home: SplashIntro(start: startFirebase, next: () => const AuthGate()),
     );
