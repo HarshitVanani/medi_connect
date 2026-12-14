@@ -6,6 +6,7 @@ import '../../core/utils/date_utils.dart';
 import '../../shared/widgets/app_card.dart';
 import '../appointments/data/appointment.dart';
 import '../auth/data/auth_service.dart';
+import 'transcribe_calibration_page.dart';
 import 'transcript_model.dart';
 import 'transcript_record_page.dart';
 import 'transcript_repository.dart';
@@ -39,10 +40,21 @@ class TranscribePage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
             child: Text(
               'Record your consultation so you have the doctor\'s words in writing.',
               style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 24, 8),
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                AppRoute<void>(builder: (_) => const TranscribeCalibrationPage()),
+              ),
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: const Text('Calibrate transcriber'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.red),
             ),
           ),
           Expanded(

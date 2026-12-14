@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../features/transcribe/medical_text.dart';
 
 /// Language used by every [DictateButton] on screen.
 class Dictation {
@@ -20,10 +22,18 @@ class Dictation {
   static final SpeechToText speech = SpeechToText();
   static bool _ready = false;
 
+  /// Whoever is listening (e.g. the consultation transcriber) gets the
+  /// recogniser's status ("listening", "done"…) and errors here.
+  static void Function(String status)? onStatus;
+  static void Function(SpeechRecognitionError error)? onError;
+
   static Future<bool> ensureReady() async {
     if (_ready) return true;
     try {
-      _ready = await speech.initialize();
+      _ready = await speech.initialize(
+        onStatus: (String s) => onStatus?.call(s),
+        onError: (SpeechRecognitionError e) => onError?.call(e),
+      );
     } catch (e) {
       debugPrint('MEDICONNECT ERROR (dictation init): $e');
       _ready = false;
@@ -124,7 +134,11 @@ class _DictateButtonState extends State<DictateButton> {
   void _onResult(SpeechRecognitionResult r) {
     if (!mounted) return;
     final String sep = _before.isEmpty || _before.endsWith(' ') || _before.endsWith('\n') ? '' : ' ';
-    final String full = '$_before$sep${r.recognizedWords}';
+    // English: fix medical words, doses and abbreviations once the stretch is final.
+    final String words = r.finalResult && Dictation.locale.value == 'en_IN'
+        ? MedicalText.correct(r.recognizedWords).text
+        : r.recognizedWords;
+    final String full = '$_before$sep$words';
     widget.controller.value = TextEditingValue(
       text: full,
       selection: TextSelection.collapsed(offset: full.length),

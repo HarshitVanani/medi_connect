@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:speech_to_text/speech_recognition_error.dart';
-import 'package:speech_to_text/speech_recognition_result.dart';
-import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../shared/widgets/app_background.dart';
 import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/dictate_button.dart';
 import '../../shared/widgets/primary_button.dart';
 import '../appointments/data/appointment.dart';
 import '../auth/data/auth_service.dart';
+import 'continuous_speech.dart';
+import 'medical_text.dart';
 import 'transcript_model.dart';
 import 'transcript_repository.dart';
 
@@ -31,6 +31,10 @@ const List<_Lang> _langs = [
 ];
 
 /// Full-screen recording page for one appointment's consultation.
+///
+/// Listens continuously (restarts by itself after pauses), corrects medical
+/// words in English, shows every automatic fix (with Undo) and suggestions
+/// for words it was not sure about (tap to apply).
 class TranscriptRecordPage extends StatefulWidget {
   final Appointment appointment;
 
@@ -41,16 +45,26 @@ class TranscriptRecordPage extends StatefulWidget {
 }
 
 class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
-  final SpeechToText _speech = SpeechToText();
+  late final ContinuousSpeech _speech = ContinuousSpeech(
+    onPartial: _onPartial,
+    onFinal: _onFinal,
+    onState: _onState,
+  );
   final TextEditingController _ctrl = TextEditingController();
 
   bool _ready = false;
-  bool _listening = false;
+  bool _recording = false;
   bool _saving = false;
   String _status = 'Preparing microphone…';
   String _committed = '';
+  String _partial = '';
+  DateTime? _lastFinal;
   _Lang _lang = _langs.first;
   List<_Lang> _available = _langs;
+  final List<MedicalFix> _fixes = <MedicalFix>[];
+  final List<MedicalSuggestion> _suggestions = <MedicalSuggestion>[];
+
+  bool get _english => _lang.code == 'en_IN';
 
   @override
   void initState() {
@@ -60,95 +74,130 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
 
   @override
   void dispose() {
-    _speech.cancel();
+    _speech.dispose();
     _ctrl.dispose();
     super.dispose();
   }
 
   Future<void> _init() async {
-    bool ok = false;
-    try {
-      ok = await _speech.initialize(onStatus: _onStatus, onError: _onError);
-    } catch (_) {}
-
+    final bool ok = await Dictation.ensureReady();
     if (!mounted) return;
     if (!ok) {
-      setState(() {
-        _status =
-            'Microphone not available. Allow the microphone permission and try again.';
-      });
+      setState(() => _status = 'Microphone not available. Allow the microphone permission and try again.');
       return;
     }
-
-    final locales = await _speech.locales();
-    final available = locales.map((l) => l.localeId.replaceAll('-', '_')).toSet();
-    final supported = _langs.where((l) => available.contains(l.code)).toList();
-
+    List<_Lang> supported = <_Lang>[];
+    try {
+      final available = (await Dictation.speech.locales()).map((l) => l.localeId.replaceAll('-', '_')).toSet();
+      supported = _langs.where((l) => available.contains(l.code)).toList();
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _ready = true;
       _available = supported.isEmpty ? _langs : supported;
       _lang = _available.first;
-      _status = 'Tap the mic button when ready. Keep the phone near you.';
+      _status = 'Tap the mic when the consultation starts. It keeps listening until you tap stop.';
     });
   }
 
-  void _onStatus(String s) {
-    if (!mounted) return;
-    if (s == 'done' || s == 'notListening') {
-      setState(() {
-        _listening = false;
-        _committed = _ctrl.text;
-        _status = 'Paused. Tap the mic to continue recording.';
-      });
-    }
+  void _show() {
+    final String sep = _committed.isEmpty || _committed.endsWith('\n') ? '' : ' ';
+    final String full = _partial.isEmpty ? _committed : '$_committed$sep$_partial';
+    _ctrl.value = TextEditingValue(text: full, selection: TextSelection.collapsed(offset: full.length));
   }
 
-  void _onError(SpeechRecognitionError e) {
+  void _onPartial(String words) {
+    if (!mounted) return;
+    _partial = words;
+    _show();
+  }
+
+  void _onFinal(String words) {
+    if (!mounted) return;
+    String text = words;
+    if (_english) {
+      final MedicalTextResult r = MedicalText.correct(words);
+      text = r.text;
+      _fixes.insertAll(0, r.fixes.where((MedicalFix f) => f.fixed != 'follow-up'));
+      if (_fixes.length > 12) _fixes.removeRange(12, _fixes.length);
+      for (final MedicalSuggestion sg in r.suggestions) {
+        if (!_suggestions.any((MedicalSuggestion x) => x.heard == sg.heard)) _suggestions.insert(0, sg);
+      }
+    }
+    // A long silence starts a new paragraph.
+    final DateTime now = DateTime.now();
+    final bool newPara = _lastFinal != null && now.difference(_lastFinal!) > const Duration(seconds: 6);
+    _lastFinal = now;
+    final String sep = _committed.isEmpty ? '' : (newPara ? '\n' : ' ');
+    setState(() {
+      _committed = '$_committed$sep$text';
+      _partial = '';
+    });
+    _show();
+  }
+
+  void _onState(SpeechState st, String? message) {
     if (!mounted) return;
     setState(() {
-      _listening = false;
-      _status = e.errorMsg == 'error_no_match' || e.errorMsg == 'error_speech_timeout'
-          ? 'Nothing heard. Tap the mic and try again.'
-          : 'Error: ${e.errorMsg}. Tap the mic to retry.';
+      switch (st) {
+        case SpeechState.listening:
+          _recording = true;
+          _status = 'Recording… it keeps listening through pauses. Keep the phone between you and the doctor.';
+        case SpeechState.reconnecting:
+          _status = message ?? 'Reconnecting…';
+        case SpeechState.paused:
+          _recording = false;
+          _status = 'Paused. Tap the mic to continue. You can edit the text now.';
+        case SpeechState.unavailable:
+          _recording = false;
+          _status = message ?? 'Speech recognition is not available.';
+      }
     });
   }
 
   Future<void> _toggle() async {
-    if (!_ready) { await _init(); return; }
-    if (_listening) { await _speech.stop(); return; }
-
-    _committed = _ctrl.text;
-    setState(() {
-      _listening = true;
-      _status = 'Recording… speak clearly near the phone.';
-    });
-
-    await _speech.listen(
-      onResult: _onResult,
-      localeId: _lang.code,
-      listenFor: const Duration(minutes: 30),
-      pauseFor: const Duration(seconds: 8),
-      listenOptions: SpeechListenOptions(
-        partialResults: true,
-        listenMode: ListenMode.dictation,
-        cancelOnError: true,
-      ),
-    );
+    if (!_ready) {
+      await _init();
+      return;
+    }
+    if (_speech.isOn) {
+      await _speech.stop();
+      return;
+    }
+    _committed = _ctrl.text; // keep any typing done while paused
+    _partial = '';
+    _lastFinal = null;
+    await _speech.start(_lang.code);
   }
 
-  void _onResult(SpeechRecognitionResult r) {
-    final sep = _committed.isEmpty || _committed.endsWith('\n') ? '' : ' ';
-    final full = '$_committed$sep${r.recognizedWords}';
-    _ctrl.value = TextEditingValue(
-      text: full,
-      selection: TextSelection.collapsed(offset: full.length),
-    );
+  /// Replaces the last whole-word occurrence of [from] with [to].
+  void _replaceLast(String from, String to) {
+    final String text = _ctrl.text;
+    final RegExp re = RegExp('(?<![A-Za-z0-9])${RegExp.escape(from)}(?![A-Za-z0-9])');
+    final List<RegExpMatch> all = re.allMatches(text).toList();
+    if (all.isEmpty) return;
+    final RegExpMatch m = all.last;
+    final String next = text.replaceRange(m.start, m.end, to);
+    _committed = next;
+    _partial = '';
+    _show();
+  }
+
+  void _undoFix(MedicalFix f) {
+    _replaceLast(f.fixed, f.heard);
+    setState(() => _fixes.remove(f));
+  }
+
+  void _applySuggestion(MedicalSuggestion sg) {
+    _replaceLast(sg.heard, sg.suggestion);
+    setState(() => _suggestions.remove(sg));
   }
 
   Future<void> _save() async {
+    if (_speech.isOn) await _speech.stop();
     final text = _ctrl.text.trim();
     if (text.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Nothing to save yet.')),
       );
@@ -172,7 +221,7 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Transcript saved to your Care Plan!'),
+          content: Text('Consultation transcript saved to your Care Plan.'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -193,6 +242,43 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Copied to clipboard')));
+  }
+
+  Widget _fixesBar() {
+    if (_fixes.isEmpty && _suggestions.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          for (final MedicalSuggestion sg in _suggestions)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ActionChip(
+                avatar: const Icon(Icons.help_outline_rounded, size: 16, color: Color(0xFFB7791F)),
+                label: Text('${sg.heard} → ${sg.suggestion}?'),
+                onPressed: () => _applySuggestion(sg),
+                backgroundColor: const Color(0x1AE0A21B),
+                side: const BorderSide(color: Color(0x66E0A21B)),
+              ),
+            ),
+          for (final MedicalFix f in _fixes)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: InputChip(
+                avatar: const Icon(Icons.auto_fix_high_rounded, size: 16, color: AppColors.success),
+                label: Text('${f.heard} → ${f.fixed}'),
+                deleteIcon: const Icon(Icons.undo_rounded, size: 16),
+                deleteButtonTooltipMessage: 'Undo this correction',
+                onDeleted: () => _undoFix(f),
+                backgroundColor: AppColors.surface,
+                side: const BorderSide(color: AppColors.line),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -257,7 +343,7 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
                         for (final l in _available)
                           DropdownMenuItem(value: l, child: Text(l.name)),
                       ],
-                      onChanged: _listening
+                      onChanged: _recording
                           ? null
                           : (l) {
                               if (l != null) setState(() => _lang = l);
@@ -274,6 +360,7 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
                     child: SingleChildScrollView(
                       child: TextField(
                       controller: _ctrl,
+                      readOnly: _recording,
                       // No `expands` — it crashes when any min/maxLines is
                       // set (including via theme). Grows with the text instead.
                       minLines: 10,
@@ -293,6 +380,8 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
                   ),
                 ),
               ),
+              _fixesBar(),
+              if (_fixes.isNotEmpty || _suggestions.isNotEmpty) const SizedBox(height: 6),
               // Status
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -306,22 +395,22 @@ class _TranscriptRecordPageState extends State<TranscriptRecordPage> {
                 onTap: _toggle,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
-                  width: _listening ? 88 : 72,
-                  height: _listening ? 88 : 72,
+                  width: _recording ? 88 : 72,
+                  height: _recording ? 88 : 72,
                   decoration: BoxDecoration(
                     color: AppColors.red,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.red
-                            .withValues(alpha: _listening ? 0.45 : 0.2),
-                        blurRadius: _listening ? 24 : 12,
-                        spreadRadius: _listening ? 4 : 0,
+                            .withValues(alpha: _recording ? 0.45 : 0.2),
+                        blurRadius: _recording ? 24 : 12,
+                        spreadRadius: _recording ? 4 : 0,
                       ),
                     ],
                   ),
                   child: Icon(
-                    _listening ? Icons.stop_rounded : Icons.mic_rounded,
+                    _recording ? Icons.stop_rounded : Icons.mic_rounded,
                     color: AppColors.onRed,
                     size: 34,
                   ),
