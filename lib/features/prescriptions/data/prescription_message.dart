@@ -36,7 +36,7 @@ String prescriptionWhatsAppText(Prescription p) {
   if (p.followUpDate.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('*Re-checkup:* ${prettyDate(p.followUpDate)}, ${prettyTime(p.followUpTime)}');
+      ..writeln('*Follow-up:* ${prettyDate(p.followUpDate)}, ${prettyTime(p.followUpTime)}');
   }
 
   b

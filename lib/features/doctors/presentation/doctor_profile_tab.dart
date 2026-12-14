@@ -12,6 +12,7 @@ import '../../auth/data/auth_service.dart';
 import '../data/doctor.dart';
 import '../data/doctor_repository.dart';
 import 'doctor_profile_form_page.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Doctor's own Profile tab: account card, professional details, sign out.
 class DoctorProfileTab extends StatelessWidget {
@@ -41,7 +42,7 @@ class DoctorProfileTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Doctor profile',
+                  'Practitioner profile',
                   style: t.displaySmall?.copyWith(
                     color: AppColors.ink,
                     fontWeight: FontWeight.w300,
@@ -135,7 +136,7 @@ class DoctorProfileTab extends StatelessWidget {
                             label: 'Complete profile',
                             icon: Icons.arrow_forward_rounded,
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              AppRoute<void>(
                                 builder: (_) => const DoctorProfileFormPage(),
                               ),
                             ),
@@ -170,7 +171,7 @@ class DoctorProfileTab extends StatelessWidget {
                         ),
                         InfoRow(
                           icon: Icons.schedule_rounded,
-                          label: 'Clinic hours',
+                          label: 'OPD hours',
                           value: doctor.hasHours
                               ? '${prettyTime(doctor.openTime)} – ${prettyTime(doctor.closeTime)}'
                               : '',
@@ -182,7 +183,7 @@ class DoctorProfileTab extends StatelessWidget {
                         ),
                         InfoRow(
                           icon: Icons.verified_outlined,
-                          label: 'Registration no.',
+                          label: 'MCI / NMC reg. no.',
                           value: doctor.regNo,
                         ),
                         InfoRow(
@@ -206,7 +207,7 @@ class DoctorProfileTab extends StatelessWidget {
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      AppRoute<void>(
                         builder: (_) => DoctorProfileFormPage(existing: doctor),
                       ),
                     ),

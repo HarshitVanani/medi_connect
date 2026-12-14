@@ -59,7 +59,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                     ButtonSegment<int>(
                       value: 0,
                       icon: Icon(Icons.verified_user_outlined),
-                      label: Text('Doctor approvals'),
+                      label: Text('Practitioner verification'),
                     ),
                     ButtonSegment<int>(
                       value: 1,
@@ -191,7 +191,7 @@ class _PendingListState extends State<_PendingList> {
                 const Icon(Icons.check_circle_outline_rounded,
                     color: AppColors.success, size: 56),
                 const SizedBox(height: 16),
-                Text('No pending approvals',
+                Text('No practitioners awaiting verification',
                     style: const TextStyle(color: AppColors.inkMuted)),
               ],
             ),

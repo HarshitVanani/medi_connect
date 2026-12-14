@@ -15,6 +15,7 @@ import '../data/medical_report.dart';
 import 'add_report_page.dart';
 import 'patient_documents_page.dart';
 import 'report_viewer_page.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Decodes a report's small preview once and keeps it.
 final Map<String, Uint8List> _thumbCache = <String, Uint8List>{};
@@ -31,7 +32,7 @@ Future<void> openReport(
   List<MedicalReport>? shares,
   bool viewOnly = false,
 }) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
+    Navigator.of(context).push(AppRoute<void>(
       builder: (_) => ReportViewerPage(
         report: r,
         asDoctor: asDoctor,
@@ -43,7 +44,7 @@ Future<void> openReport(
 /// Doctor: add a report to the visit. Patient: open Documents (upload a new
 /// one or share a saved one with this appointment's doctor).
 Future<void> openAddReport(BuildContext context, Appointment a, {required bool byDoctor}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
+    Navigator.of(context).push(AppRoute<void>(
       builder: (_) => byDoctor
           ? AddReportPage(appointment: a, byDoctor: true)
           : PatientDocumentsPage(shareTo: a),

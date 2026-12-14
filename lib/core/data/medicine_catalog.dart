@@ -34,7 +34,7 @@ const List<MedicineEntry> kMedicineCatalog = <MedicineEntry>[
 
   // Antibiotics, antifungals, antiparasitics
   MedicineEntry('Amoxicillin', 'Capsule', ['250 mg', '500 mg'], ['Mox', 'Novamox']),
-  MedicineEntry('Amoxicillin + Clavulanic acid', 'Tablet', ['375 mg', '625 mg'], ['Augmentin', 'Clavam']),
+  MedicineEntry('Amoxicillin + Clavulanic acid', 'Tablet', ['375 mg', '625 mg'], ['Augmentin', 'Clavam', 'Amoxyclav']),
   MedicineEntry('Amoxicillin + Clavulanic acid', 'Syrup', ['228.5 mg/5 ml'], ['Augmentin Duo']),
   MedicineEntry('Azithromycin', 'Tablet', ['250 mg', '500 mg'], ['Azithral', 'Zithromax']),
   MedicineEntry('Azithromycin', 'Syrup', ['200 mg/5 ml'], ['Azithral']),

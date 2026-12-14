@@ -17,7 +17,9 @@ import '../../reports/presentation/doctor_reports_page.dart';
 import '../../video/video_call.dart';
 import '../data/appointment.dart';
 import '../data/appointment_repository.dart';
+import 'patient_summary_card.dart';
 import 'visit_badge.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Doctor's Appointments tab.
 ///
@@ -109,9 +111,9 @@ class DoctorAppointmentsPage extends StatelessWidget {
                   pending: pending,
                 ),
                 const SizedBox(height: 24),
-                _SectionTitle('New requests (${pending.length})'),
+                _SectionTitle('New OPD requests (${pending.length})'),
                 if (pending.isEmpty)
-                  const _EmptyText('No new requests right now.')
+                  const _EmptyText('No new appointment requests.')
                 else ...[
                   const _InfoBanner(
                     'Requests are accepted in the order they arrived (server time). '
@@ -132,10 +134,10 @@ class DoctorAppointmentsPage extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 12),
-                _SectionTitle('In the queue (${waiting.length + reserved.length})'),
+                _SectionTitle('OPD queue (${waiting.length + reserved.length})'),
                 if (waiting.isEmpty && reserved.isEmpty)
                   const _EmptyText(
-                      'Accepted patients appear here with their token.'),
+                      'Accepted patients appear here with their OPD token.'),
                 ...waiting.map(
                   (a) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -167,7 +169,7 @@ class DoctorAppointmentsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Online (video) and in-person visits.',
+                  'OPD and teleconsultations.',
                   style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 24),
@@ -234,7 +236,7 @@ class _NowServingCardState extends State<_NowServingCard> {
 
   String _who(Appointment a) => a.token != null
       ? '#${a.token}'
-      : 're-checkup ${prettyTime(a.recheckTime ?? '')}';
+      : 'follow-up ${prettyTime(a.recheckTime ?? '')}';
   Timer? _timer;
   int _secondsLeft = 0; // countdown seconds for no-show timer (0 = not running)
   static const int _noShowSeconds = 120; // 2 minutes
@@ -309,10 +311,10 @@ class _NowServingCardState extends State<_NowServingCard> {
   void _askForPrescription(Appointment a) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: const Text(
-          'Write the prescription first — add at least one medicine.'),
+          'Write the Rx first: add at least one medication.'),
       action: SnackBarAction(
         label: 'WRITE',
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        onPressed: () => Navigator.of(context).push(AppRoute<void>(
           builder: (_) => PrescriptionPage(appointment: a),
         )),
       ),
@@ -389,8 +391,8 @@ class _NowServingCardState extends State<_NowServingCard> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(openedMessage
-                ? 'Prescription saved. Tap Send in WhatsApp to message ${finishing.patientName}.'
-                : 'Prescription saved, but WhatsApp could not open. Send the PDF from Recent.'),
+                ? 'Rx saved. Tap Send in WhatsApp to message ${finishing.patientName}.'
+                : 'Rx saved, but WhatsApp could not open. Send the PDF from Recent.'),
           ));
         }
       }
@@ -401,7 +403,7 @@ class _NowServingCardState extends State<_NowServingCard> {
         if (openedMessage) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text('Back from WhatsApp? Tap "Video call on WhatsApp" '
+              content: Text('Back from WhatsApp? Tap "Start teleconsultation" '
                   'for #${calling.token ?? '-'} ${calling.patientName}.'),
             ));
           }
@@ -540,8 +542,8 @@ class _NowServingCardState extends State<_NowServingCard> {
             children: [
               Text(
                 current != null && current.isVideo
-                    ? 'NOW SERVING · ONLINE'
-                    : 'NOW SERVING',
+                    ? 'IN CONSULTATION · TELECONSULT'
+                    : 'IN CONSULTATION',
                 style: t.labelSmall?.copyWith(
                   color: AppColors.inkMuted,
                   letterSpacing: 1.6,
@@ -615,8 +617,8 @@ class _NowServingCardState extends State<_NowServingCard> {
               const SizedBox(height: 8),
               Text(
                 (current.isVideo
-                        ? 'Waiting for patient to join the video call. '
-                        : 'Waiting for patient to enter. ') +
+                        ? 'Waiting for the patient to join the teleconsultation. '
+                        : 'Waiting for the patient to enter the consultation room. ') +
                 'No-show available after '
                 '${(_secondsLeft ~/ 60)}:${(_secondsLeft % 60).toString().padLeft(2, '0')}.',
                 style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
@@ -624,7 +626,7 @@ class _NowServingCardState extends State<_NowServingCard> {
             ],
           ] else
             Text(
-              'No one is in the consultation room.',
+              'Consultation room is vacant.',
               style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
             ),
           const SizedBox(height: 16),
@@ -632,7 +634,7 @@ class _NowServingCardState extends State<_NowServingCard> {
           // Online consultation controls
           if (current != null && current.isVideo) ...[
             _primaryBtn(
-              'Video call on WhatsApp',
+              'Start teleconsultation',
               () => _openWhatsApp(current),
               pal: pal,
               icon: Icons.videocam_rounded,
@@ -645,6 +647,11 @@ class _NowServingCardState extends State<_NowServingCard> {
             ),
             const SizedBox(height: 10),
           ],
+          // Who this patient is + their earlier visits with this doctor.
+          if (current != null) ...[
+            PatientSummaryCard(appointment: current, accent: pal.accent),
+            const SizedBox(height: 12),
+          ],
           // Write Prescription (only while examining)
           if (current != null) ...[
             SizedBox(
@@ -653,13 +660,13 @@ class _NowServingCardState extends State<_NowServingCard> {
                 onPressed: _busy
                     ? null
                     : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          AppRoute<void>(
                             builder: (_) =>
                                 PrescriptionPage(appointment: current),
                           ),
                         ),
                 icon: const Icon(Icons.edit_note_rounded),
-                label: const Text('Write prescription'),
+                label: const Text('Write Rx'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: pal.accent,
                   side: BorderSide(color: pal.accent),
@@ -677,19 +684,19 @@ class _NowServingCardState extends State<_NowServingCard> {
           // Primary action button
           if (current != null && next != null)
             _primaryBtn(
-              'Finish & call next (${_who(next)})',
+              'Complete & call next (${_who(next)})',
               () => _advance(callNext: true),
               pal: nextPal,
               icon: next.isVideo ? Icons.videocam_rounded : null,
             )
           else if (current != null)
-            _primaryBtn('Finish consultation', () => _advance(callNext: false),
+            _primaryBtn('Complete consultation', () => _advance(callNext: false),
                 pal: pal)
           else
             _primaryBtn(
               next == null
-                  ? 'No patients waiting'
-                  : 'Start next patient (${_who(next)})',
+                  ? 'No patients in the OPD queue'
+                  : 'Call next patient (${_who(next)})',
               next == null ? null : () => _advance(callNext: true),
               pal: nextPal,
               icon: (next?.isVideo ?? false) ? Icons.videocam_rounded : null,
@@ -731,7 +738,7 @@ class _NowServingCardState extends State<_NowServingCard> {
 
           const SizedBox(height: 10),
           Text(
-            'Average consultation: $avg min · patients see wait estimates based on this.',
+            'Mean consultation time: $avg min · patients’ wait estimates use this.',
             style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
           ),
         ],
@@ -840,18 +847,18 @@ class _NoShowDialogState extends State<_NoShowDialog> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const List<String> _declineReasons = <String>[
-  'Not my speciality — please book the right specialist.',
+  'Outside my speciality — please consult the appropriate specialist.',
   'Clinic is full today — please book another day.',
   'Booking details are incomplete or wrong.',
   'Doctor unavailable today.',
 ];
 
 const List<String> _priorityReasons = <String>[
-  'Chest pain / possible heart problem',
-  'Severe breathing difficulty',
-  'Heavy bleeding or serious injury',
-  'Very high fever in a small child',
-  'Severe pain needing immediate care',
+  'Chest pain / suspected cardiac event',
+  'Severe respiratory distress',
+  'Active bleeding or major trauma',
+  'High-grade fever in a young child',
+  'Severe pain needing urgent care',
 ];
 
 /// Asks for a reason (pick one or type). Returns null if cancelled.
@@ -1015,7 +1022,7 @@ class _UrgentBanner extends StatelessWidget {
               const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Patient reports urgent symptoms',
+                'Patient reports red-flag symptoms',
                 style: t.labelLarge?.copyWith(
                   color: AppColors.danger,
                   fontWeight: FontWeight.w700,
@@ -1038,7 +1045,7 @@ class _UrgentBanner extends StatelessWidget {
                     backgroundColor: AppColors.white,
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('Not urgent'),
+                  child: const Text('Non-urgent'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1050,7 +1057,7 @@ class _UrgentBanner extends StatelessWidget {
                     foregroundColor: Colors.white,
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('Give priority'),
+                  child: const Text('Triage as emergency'),
                 ),
               ),
             ],
@@ -1091,7 +1098,7 @@ mixin _CardActions<T extends StatefulWidget> on State<T> {
       note: 'This patient goes to the front of the queue. The reason is recorded, '
           'and waiting patients see that an urgent case was seen first (no names).',
       reasons: _priorityReasons,
-      confirm: 'Give priority',
+      confirm: 'Triage as emergency',
       color: AppColors.danger,
       prefill: a.urgentSigns.isEmpty ? null : a.urgentSigns.join(', '),
     );
@@ -1102,7 +1109,7 @@ mixin _CardActions<T extends StatefulWidget> on State<T> {
 
   Future<void> notUrgentFlow(Appointment a) => run(
         () => AppointmentRepository.instance.markNotUrgent(a),
-        done: 'Marked not urgent. ${a.patientName} keeps their place.',
+        done: 'Marked non-urgent. ${a.patientName} keeps their place.',
       );
 }
 
@@ -1203,8 +1210,8 @@ class _RequestCardState extends State<_RequestCard> with _CardActions<_RequestCa
             const SizedBox(height: 6),
             Text(
               a.previousDoctor.isEmpty
-                  ? 'Visited before'
-                  : 'Visited before: ${a.previousDoctor}',
+                  ? 'Prior consultation'
+                  : 'Prior consultation: ${a.previousDoctor}',
               style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
           ],
@@ -1561,7 +1568,7 @@ class _ReservedCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'RE-CHECKUP · RESERVED $time',
+                  'FOLLOW-UP · SLOT $time',
                   style: t.labelSmall?.copyWith(
                     color: pal.accent,
                     fontWeight: FontWeight.w800,

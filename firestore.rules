@@ -1,0 +1,299 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isDoctor() {
+      return myRole() == 'doctor';
+    }
+
+    function isAdmin() {
+      return myRole() == 'admin';
+    }
+
+    // The prescription this re-checkup comes from really asks for it.
+    function isDoctorsRecheck(d) {
+      let p = get(/databases/$(database)/documents/prescriptions/$(d.recheckOf)).data;
+      return p.patientUid == request.auth.uid &&
+        p.doctorUid == d.doctorUid &&
+        p.followUpDate == d.date &&
+        p.get('followUpTime', '') == d.get('recheckTime', '');
+    }
+
+    // ── Users ─────────────────────────────────────────────────────────────────
+
+    match /users/{uid} {
+      // Anyone signed in can read their own doc.
+      // Admin can read ALL user docs (needed for the pending-doctor query).
+      allow read: if isSignedIn() && (isOwner(uid) || isAdmin());
+      // Allow admin to LIST/QUERY the whole collection (e.g. where role==doctor_pending).
+      allow list: if isSignedIn() && isAdmin();
+
+      // Any signed-in user can create their own doc (happens at signup).
+      allow create: if isSignedIn() && isOwner(uid);
+
+      // Owner can update their own doc EXCEPT the role field.
+      // Admin can update role (approve / reject doctor accounts).
+      allow update: if isSignedIn() && (
+        (isOwner(uid) && !('role' in request.resource.data.diff(resource.data).affectedKeys())) ||
+        (isAdmin() && request.resource.data.role in ['doctor', 'doctor_rejected', 'patient'])
+      );
+
+      // Owner deletes their own account data (Delete account in the app).
+      allow delete: if isSignedIn() && isOwner(uid);
+    }
+
+    // ── Appointments ──────────────────────────────────────────────────────────
+
+    match /appointments/{id} {
+      // Patient reads their own, doctor reads theirs, admin reads all
+      // (for the fairness report).
+      allow read: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Patient books. The booking number must be the one taken from the
+      // counter in the same transaction, and the time must be the server's
+      // clock — so nobody can fake an earlier place in the queue.
+      allow create: if isSignedIn() &&
+        request.resource.data.patientUid == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.bookingNo ==
+          getAfter(/databases/$(database)/documents/bookingCounters/$(request.resource.data.doctorUid + '_' + request.resource.data.date)).data.last;
+
+      // Auto-booked re-checkup: confirmed straight away (no doctor accept),
+      // but ONLY if it matches a re-checkup the doctor set on this patient's
+      // prescription (same doctor, same date and time). No token yet.
+      allow create: if isSignedIn() &&
+        request.resource.data.patientUid == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.status == 'accepted' &&
+        !('token' in request.resource.data) &&
+        'recheckOf' in request.resource.data &&
+        isDoctorsRecheck(request.resource.data);
+
+      // Patient can cancel (pending → cancelled or accepted → cancelled).
+      allow update: if isSignedIn() &&
+        resource.data.patientUid == request.auth.uid &&
+        request.resource.data.status == 'cancelled' &&
+        resource.data.status in ['pending', 'accepted'];
+
+      // Patient reports urgent symptoms: only these two fields, while waiting.
+      allow update: if isSignedIn() &&
+        resource.data.patientUid == request.auth.uid &&
+        resource.data.status in ['pending', 'accepted'] &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['urgentSigns', 'urgentAt']);
+
+      // Doctor: accept, decline, priority, examine, complete, no-show,
+      // review urgent flags. Booking number, time and people never change.
+      allow update: if isSignedIn() &&
+        resource.data.doctorUid == request.auth.uid &&
+        request.resource.data.status in [
+          'pending', 'accepted', 'declined', 'examining', 'completed', 'no_show'
+        ] &&
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['bookingNo', 'createdAt', 'patientUid', 'doctorUid']);
+    }
+
+    // ── Booking counters ─────────────────────────────────────────────────────
+    // One per doctor per day. Can only go up by exactly 1 per booking.
+    match /bookingCounters/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.last == 1;
+      allow update: if isSignedIn() &&
+        request.resource.data.last == resource.data.last + 1;
+    }
+
+    // ── Queues ────────────────────────────────────────────────────────────────
+
+    match /queues/{docId} {
+      // Any signed-in user can read queue state (patients need this for
+      // the live wait-time display).
+      allow read: if isSignedIn();
+
+      // Only the owning doctor (or a Firestore transaction on their behalf)
+      // should write queue state. We check the doctorUid field.
+      allow write: if isSignedIn() &&
+        request.resource.data.doctorUid == request.auth.uid;
+    }
+
+    // ── Doctors (professional profile) ───────────────────────────────────────
+
+    match /doctors/{uid} {
+      // Visible to all signed-in users (patients need to browse doctors).
+      allow read: if isSignedIn();
+
+      // Doctor can write their own profile.
+      allow write: if isSignedIn() && isOwner(uid) && isDoctor();
+    }
+
+    // ── Prescriptions ─────────────────────────────────────────────────────────
+
+    match /prescriptions/{id} {
+      // Single read: allowed if it does not exist yet (the app checks
+      // "is there already a prescription for this appointment?" before the
+      // first one is written) or if you are its patient / doctor.
+      allow get: if isSignedIn() && (
+        resource == null ||
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid
+      );
+      // Queries: only your own (where patientUid / doctorUid == you).
+      allow list: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid
+      );
+
+      // Doctor writes prescriptions.
+      allow create, update: if isSignedIn() &&
+        request.resource.data.doctorUid == request.auth.uid &&
+        isDoctor();
+    }
+
+    // ── Prescription verification (pharmacist QR page) ──────────────────────
+    // Anyone with the exact code can read ONE record (the code is random and
+    // unguessable). Nobody can list them. Only the prescribing doctor writes.
+    match /rxVerify/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isSignedIn() && isDoctor() &&
+        request.resource.data.doctorUid == request.auth.uid &&
+        (resource == null || resource.data.doctorUid == request.auth.uid);
+    }
+
+    // ── Medical reports (lab tests, X-rays, scans) ──────────────────────────
+    // The patient and their doctor can see a report. The patient keeps it
+    // in their saved documents (only they see it), shares it (awaiting
+    // review), or the doctor adds it — sharing only for a real appointment
+    // between the two. Lab values read by the app are saved only by the doctor. The doctor may only mark it reviewed and
+    // write a note. Whoever uploaded it can delete it.
+    match /reports/{reportId} {
+      allow read: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid
+      );
+
+      allow create: if isSignedIn() &&
+        request.resource.data.uploaderUid == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.doctorNote == '' &&
+        request.resource.data.pageCount is int &&
+        request.resource.data.pageCount >= 1 &&
+        request.resource.data.pageCount <= 5 &&
+        request.resource.data.thumb.size() < 80000 &&
+        (
+          // Patient's own saved document: no appointment, no doctor.
+          (request.resource.data.appointmentId == '' &&
+            request.resource.data.doctorUid == '' &&
+            request.resource.data.uploadedBy == 'patient' &&
+            request.resource.data.patientUid == request.auth.uid &&
+            request.resource.data.status == 'saved') ||
+          // Shared with / added for a real appointment between the two.
+          (request.resource.data.appointmentId != '' &&
+            get(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId)).data.patientUid == request.resource.data.patientUid &&
+            get(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId)).data.doctorUid == request.resource.data.doctorUid &&
+            (
+              (request.resource.data.uploadedBy == 'patient' &&
+                request.resource.data.patientUid == request.auth.uid &&
+                request.resource.data.status == 'awaiting_review') ||
+              (request.resource.data.uploadedBy == 'doctor' &&
+                request.resource.data.doctorUid == request.auth.uid &&
+                isDoctor())
+            ))
+        );
+
+      // Doctor: mark reviewed + note, save the lab values they approved and the X-ray AI reading.
+      allow update: if isSignedIn() &&
+        resource.data.doctorUid == request.auth.uid &&
+        request.resource.data.status in ['reviewed', resource.data.status] &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'doctorNote', 'reviewedAt', 'labValues', 'labReadAt',
+                   'xrayAi', 'xrayAiAt']);
+
+      allow delete: if isSignedIn() &&
+        resource.data.uploaderUid == request.auth.uid;
+
+      // Page images (one per document, under 1 MB each).
+      match /pages/{n} {
+        allow read: if isSignedIn() && (
+          get(/databases/$(database)/documents/reports/$(reportId)).data.patientUid == request.auth.uid ||
+          get(/databases/$(database)/documents/reports/$(reportId)).data.doctorUid == request.auth.uid
+        );
+        allow create: if isSignedIn() &&
+          getAfter(/databases/$(database)/documents/reports/$(reportId)).data.uploaderUid == request.auth.uid &&
+          request.resource.data.data is string &&
+          request.resource.data.data.size() < 1000000;
+        allow delete: if isSignedIn() &&
+          get(/databases/$(database)/documents/reports/$(reportId)).data.uploaderUid == request.auth.uid;
+      }
+    }
+
+    // ── Transcripts ───────────────────────────────────────────────────────────
+
+    match /transcripts/{appointmentId} {
+      // Single read: allowed if not recorded yet, or if it is yours.
+      allow get: if isSignedIn() && (
+        resource == null ||
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        resource.data.doctorUid == request.auth.uid
+      );
+
+      // Patient creates / updates (they own the recording).
+      allow create, update: if isSignedIn() &&
+        request.resource.data.patientUid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.patientUid == request.auth.uid;
+    }
+
+    // ── Prescription templates (a doctor's saved sets of medicines) ──────────
+    match /rxTemplates/{id} {
+      allow read: if isSignedIn() && resource.data.doctorUid == request.auth.uid;
+      allow create: if isSignedIn() && isDoctor() &&
+        request.resource.data.doctorUid == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.doctorUid == request.auth.uid &&
+        request.resource.data.doctorUid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.doctorUid == request.auth.uid;
+    }
+
+    // ── Voice-to-prescription accuracy counts (one doc per doctor) ───────────
+    match /voiceStats/{uid} {
+      allow read, write: if isSignedIn() && isOwner(uid);
+    }
+
+    // ── Account deletion requests ────────────────────────────────────────────
+    // A user files one for themselves; the admin finishes cleaning up shared
+    // records (appointments, prescriptions) within 30 days.
+    match /deletionRequests/{uid} {
+      allow create: if isSignedIn() && isOwner(uid);
+      allow read, list, delete: if isSignedIn() && isAdmin();
+    }
+
+    // ── App config (read-only for clients) ───────────────────────────────────
+
+    match /config/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

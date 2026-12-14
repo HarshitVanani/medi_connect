@@ -35,3 +35,4 @@ class MediConnectApp extends StatelessWidget {
     );
   }
 }
+

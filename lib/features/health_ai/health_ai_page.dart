@@ -7,6 +7,7 @@ import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/primary_button.dart';
 import '../home/concern_doctors_page.dart';
 import 'health_ai_data.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// Describe a problem -> suggested doctor type, exercises and self-care.
 /// Never recommends medicines.
@@ -177,7 +178,7 @@ class _HealthAiPageState extends State<HealthAiPage> {
               PrimaryButton(
                 label: 'Find these doctors',
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  AppRoute<void>(
                     builder: (_) => ConcernDoctorsPage(concern: concern),
                   ),
                 ),

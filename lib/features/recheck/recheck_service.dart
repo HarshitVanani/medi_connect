@@ -18,8 +18,8 @@ class AutoBooked {
 
   /// Confirmation text the patient can save in WhatsApp.
   String get whatsAppText =>
-      '✅ *MediConnect* — Re-checkup confirmed\n\n'
-      'Hello ${original.patientName}, your re-checkup with '
+      '✅ *MediConnect* — Follow-up visit confirmed\n\n'
+      'Hello ${original.patientName}, your follow-up visit with '
       '${withDr(original.doctorName)}'
       '${original.doctorSpeciality.isNotEmpty ? ' (${original.doctorSpeciality})' : ''} '
       'is confirmed for *$whenLabel*.\n\n'
@@ -89,9 +89,9 @@ class RecheckService {
       try {
         await AppointmentRepository.instance.createRecheck(<String, dynamic>{
           ...original.toCreateMap(),
-          'issue': original.issue.startsWith('Re-checkup')
+          'issue': (original.issue.startsWith('Re-checkup') || original.issue.startsWith('Follow-up'))
               ? original.issue
-              : 'Re-checkup: ${original.issue}',
+              : 'Follow-up: ${original.issue}',
           'previousVisit': true,
           'previousDoctor': original.doctorName,
           'date': p.followUpDate,

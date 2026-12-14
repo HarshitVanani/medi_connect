@@ -98,7 +98,7 @@ class _RecheckupSectionState extends State<RecheckupSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'RE-CHECKUP',
+                        'FOLLOW-UP',
                         style: TextStyle(
                           color: Color(0xCCFFFFFF),
                           fontSize: 11,

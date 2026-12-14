@@ -85,7 +85,7 @@ class _RecheckWatcherState extends State<RecheckWatcher> {
           icon: const Icon(Icons.event_available_rounded, color: AppColors.success, size: 36),
           title: const Text('Re-checkup confirmed'),
           content: Text(
-            'Your re-checkup with ${withDr(b.original.doctorName)} is confirmed for '
+            'Your follow-up visit with ${withDr(b.original.doctorName)} is confirmed for '
             '${b.whenLabel}.\n\nIt was booked automatically with the same details as your '
             'last visit. No approval needed — your token number is given at that time, '
             'after patients who booked before it.',

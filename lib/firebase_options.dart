@@ -6,10 +6,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -47,5 +44,14 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1018855313114',
     projectId: 'mediconnect-4d773',
     storageBucket: 'mediconnect-4d773.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBgZAULFHwWH43BR3szzh2IZTgeZvctwB8',
+    appId: '1:1018855313114:web:f9cbf0b0d96776d5a9dfe3',
+    messagingSenderId: '1018855313114',
+    projectId: 'mediconnect-4d773',
+    authDomain: 'mediconnect-4d773.firebaseapp.com',
+    storageBucket: 'mediconnect-4d773.firebasestorage.app',
+    measurementId: 'G-D5HP22DGH3',
   );
 }

@@ -9,6 +9,7 @@ import '../../auth/data/auth_service.dart';
 import '../../explainer/prescription_explainer_page.dart';
 import '../data/prescription.dart';
 import '../pdf/prescription_pdf.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// The prescription as the patient sees it (their receipt).
 class PrescriptionDetailPage extends StatelessWidget {
@@ -162,7 +163,7 @@ class PrescriptionDetailPage extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      AppRoute<void>(
                         builder: (_) =>
                             PrescriptionExplainerPage(prescription: p),
                       ),
@@ -302,7 +303,7 @@ class _PdfActionsState extends State<_PdfActions> {
                     ),
                   )
                 : const Icon(Icons.picture_as_pdf_rounded),
-            label: Text(_busy ? 'Preparing PDF…' : 'Share PDF receipt'),
+            label: Text(_busy ? 'Preparing PDF…' : 'Share prescription PDF'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.red,
               foregroundColor: AppColors.onRed,

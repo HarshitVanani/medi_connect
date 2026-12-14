@@ -12,6 +12,7 @@ import '../../auth/data/auth_service.dart';
 import '../data/doctor.dart';
 import '../data/doctor_repository.dart';
 import 'signature_pad_page.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Doctor fills in (or edits) the professional profile patients will see.
 class DoctorProfileFormPage extends StatefulWidget {
@@ -238,7 +239,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
             TextFormField(
               controller: _degrees,
               decoration: const InputDecoration(
-                labelText: 'Degrees (e.g. MBBS, MD)',
+                labelText: 'Qualifications (e.g. MBBS, MD)',
                 prefixIcon: Icon(Icons.school_outlined),
               ),
             ),
@@ -265,7 +266,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
               },
             ),
             const SizedBox(height: 16),
-            Text('Registration & signature',
+            Text('Medical registration & signature',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.inkMuted)),
             const SizedBox(height: 8),
             Container(
@@ -301,7 +302,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
                   OutlinedButton.icon(
                     onPressed: () async {
                       final String? sig = await Navigator.of(context).push<String>(
-                        MaterialPageRoute<String>(builder: (_) => const SignaturePadPage()),
+                        AppRoute<String>(builder: (_) => const SignaturePadPage()),
                       );
                       if (sig != null && mounted) setState(() => _signature = sig);
                     },
@@ -317,7 +318,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Clinic hours',
+            Text('OPD hours',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.inkMuted)),
             const SizedBox(height: 8),
             Row(
@@ -336,7 +337,7 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
               ),
             const SizedBox(height: 4),
             Text(
-              'Used for re-checkup times: follow-ups can only be set while the clinic is open.',
+              'Used for follow-up slots: follow-ups can only be set during OPD hours.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
             const SizedBox(height: 16),

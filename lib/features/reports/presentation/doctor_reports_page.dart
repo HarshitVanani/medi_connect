@@ -7,6 +7,7 @@ import '../../auth/data/auth_service.dart';
 import '../data/medical_report.dart';
 import '../data/report_repository.dart';
 import 'report_widgets.dart';
+import '../../../shared/widgets/responsive.dart';
 
 enum _Filter { awaiting, reviewed, all }
 
@@ -44,7 +45,7 @@ class _DoctorReportsPageState extends State<DoctorReportsPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
             child: Text(
-              'Patient\nreports.',
+              'Investigation\nreports.',
               style: t.displaySmall?.copyWith(
                 color: AppColors.ink,
                 fontWeight: FontWeight.w300,
@@ -135,10 +136,10 @@ class _DoctorReportsPageState extends State<DoctorReportsPage> {
                     Expanded(
                       child: shown.isEmpty
                           ? _Msg(all.isEmpty
-                              ? 'Reports your patients share (lab tests, X-rays, scans) '
+                              ? 'Investigation reports your patients share (lab tests, X-rays, imaging) '
                                   'will appear here.'
                               : _filter == _Filter.awaiting && _query.isEmpty
-                                  ? 'All caught up. No reports waiting for review.'
+                                  ? 'All caught up. No reports pending review.'
                                   : 'No reports match.')
                           : ListView.separated(
                               padding: const EdgeInsets.fromLTRB(24, 6, 24, 130),
@@ -278,7 +279,7 @@ class _PatientReportsButtonState extends State<PatientReportsButton> {
         return SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            onPressed: () => Navigator.of(context).push(AppRoute<void>(
               builder: (_) => PatientReportsPage(appointment: a),
             )),
             icon: Badge(

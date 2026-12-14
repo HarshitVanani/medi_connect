@@ -56,7 +56,7 @@ class LiveQueueCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'LIVE QUEUE',
+                    'LIVE OPD QUEUE',
                     style: t.labelSmall?.copyWith(
                       color: AppColors.inkMuted,
                       letterSpacing: 1.6,
@@ -98,7 +98,7 @@ class LiveQueueCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Your token',
+                    'Your OPD token',
                     style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                   ),
                   Text(

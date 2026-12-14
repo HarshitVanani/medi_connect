@@ -41,7 +41,7 @@ class BookAppointmentCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Book an in-person or video visit with a doctor',
+            'Book an OPD or video consultation',
             style: t.titleMedium?.copyWith(
               color: AppColors.ink,
               fontWeight: FontWeight.w600,
@@ -49,7 +49,7 @@ class BookAppointmentCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Pick a doctor, send a request and get your token.',
+            'Choose a doctor, request an appointment and get your OPD token.',
             style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: 16),

@@ -309,7 +309,7 @@ class PrescriptionPdf {
           ),
 
           // ── Diagnosis ────────────────────────────────────────────────
-          heading('Diagnosis / notes'),
+          heading('Diagnosis / clinical notes'),
           pw.Text(
             p.diagnosis.isEmpty ? '-' : p.diagnosis,
             style: pw.TextStyle(fontSize: 10.5, color: _ink, lineSpacing: 2),
@@ -328,7 +328,7 @@ class PrescriptionPdf {
             ),
           ),
           if (p.items.isEmpty)
-            pw.Text('No medicines prescribed.',
+            pw.Text('No medications prescribed.',
                 style: pw.TextStyle(fontSize: 10, color: _muted))
           else
             pw.Table(
@@ -433,7 +433,7 @@ class PrescriptionPdf {
           if (p.followUpDate.isNotEmpty) ...[
             heading('Follow-up'),
             pw.Text(
-              'Please visit again on ${prettyDate(p.followUpDate)} at ${prettyTime(p.followUpTime)}.',
+              'Follow-up visit on ${prettyDate(p.followUpDate)} at ${prettyTime(p.followUpTime)}.',
               style: pw.TextStyle(fontSize: 10.5, color: _ink),
             ),
           ],

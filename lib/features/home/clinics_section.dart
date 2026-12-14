@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../doctors/data/doctor.dart';
 import '../doctors/data/doctor_repository.dart';
 import '../doctors/presentation/doctor_detail_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// "Clinics near you": doctors' clinics, the patient's own city first.
 class ClinicsSection extends StatelessWidget {
@@ -78,7 +79,7 @@ class _ClinicCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        AppRoute<void>(
           builder: (_) => DoctorDetailPage(doctor: doctor),
         ),
       ),

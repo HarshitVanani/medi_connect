@@ -21,6 +21,7 @@ import '../../transcribe/transcript_view_page.dart';
 import '../data/prescription.dart';
 import '../data/prescription_repository.dart';
 import 'prescription_detail_page.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Patient's Care Plan.
 ///
@@ -195,7 +196,7 @@ class _GroupedListState extends State<_GroupedList> {
                   onChanged: (String v) => setState(() => _query = v.trim().toLowerCase()),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search doctor, medicine, appt no…',
+                    hintText: 'Search doctor, medicine, diagnosis, appt no…',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _query.isEmpty
                         ? null
@@ -574,7 +575,7 @@ class _VisitCard extends StatelessWidget {
           else
             const _MissingSection(
               icon: Icons.description_outlined,
-              text: 'Prescription not written yet.',
+              text: 'Prescription (Rx) not written yet.',
             ),
           // Section 3: reviewed reports with the doctor's notes (view only)
           if (visit.reports.isNotEmpty) ...[
@@ -637,16 +638,16 @@ class _RecheckBoxState extends State<_RecheckBox> {
     String top;
     String big;
     if (cancelled) {
-      top = 'Re-checkup';
+      top = 'Follow-up';
       big = 'Cancelled';
     } else if (past) {
-      top = 'Re-checkup';
+      top = 'Follow-up';
       big = 'Done';
     } else if (soon && widget.booked) {
       top = 'Booked ✓';
       big = left;
     } else {
-      top = 'Re-checkup in';
+      top = 'Follow-up in';
       big = left;
     }
 
@@ -778,7 +779,7 @@ class _TranscriptSection extends StatelessWidget {
       labelColor: AppColors.navIcon,
       line1: preview.isEmpty ? '(empty transcript)' : preview,
       line2: 'Tap to read the full conversation',
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+      onTap: () => Navigator.of(context).push(AppRoute<void>(
         builder: (_) => TranscriptViewPage(transcript: tr),
       )),
     );
@@ -800,7 +801,7 @@ class _PrescriptionSection extends StatelessWidget {
       labelColor: AppColors.red,
       line1: '$n ${n == 1 ? 'medicine' : 'medicines'}',
       line2: p.diagnosis,
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+      onTap: () => Navigator.of(context).push(AppRoute<void>(
         builder: (_) => PrescriptionDetailPage(prescription: p),
       )),
     );

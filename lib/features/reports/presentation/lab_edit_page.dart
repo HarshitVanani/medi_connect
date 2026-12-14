@@ -61,6 +61,11 @@ class _LabEditPageState extends State<LabEditPage> {
   }
 
   Future<void> _read() async {
+    if (!LabReader.supported) {
+      setState(() => _error = 'Automatic reading works in the MediConnect Android app. '
+          'Here on the web you can add the values by hand below.');
+      return;
+    }
     setState(() {
       _reading = true;
       _error = null;
@@ -154,7 +159,7 @@ class _LabEditPageState extends State<LabEditPage> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         surfaceTintColor: AppColors.white,
-        title: const Text('Check lab values'),
+        title: const Text('Verify lab values'),
         actions: [
           if (!_reading)
             IconButton(

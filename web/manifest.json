@@ -1,11 +1,11 @@
 {
-    "name": "medi_connect",
-    "short_name": "medi_connect",
+    "name": "MediConnect",
+    "short_name": "MediConnect",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FFFFFF",
+    "background_color": "#D4403A",
     "theme_color": "#D4403A",
-    "description": "A new Flutter project.",
+    "description": "Book your doctor, follow the live queue and keep prescriptions and reports in one place.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

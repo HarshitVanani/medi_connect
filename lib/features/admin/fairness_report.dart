@@ -163,7 +163,7 @@ class _FairnessReportState extends State<FairnessReport> {
                             warn: s.declineRate > 0.30),
                         _Num('Emergency', '${s.priority} (${(s.priorityRate * 100).round()}%)',
                             warn: s.priorityRate > 0.15),
-                        _Num('Urgent flags', '${s.urgentFlags} · ${s.notUrgent} not urgent'),
+                        _Num('Red-flag reports', '${s.urgentFlags} · ${s.notUrgent} not urgent'),
                       ],
                     ),
                     if (s.declineReasons.isNotEmpty) ...[

@@ -6,6 +6,7 @@ import '../../../shared/widgets/primary_button.dart';
 import '../data/auth_service.dart';
 import 'forgot_password_page.dart';
 import 'signup_page.dart';
+import '../../../shared/widgets/responsive.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -98,7 +99,7 @@ class _LoginPageState extends State<LoginPage> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  AppRoute<void>(
                     builder: (_) => const ForgotPasswordPage(),
                   ),
                 ),
@@ -125,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
             Center(
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const SignupPage()),
+                  AppRoute<void>(builder: (_) => const SignupPage()),
                 ),
                 child: const Text(
                   'New here? Create an account',

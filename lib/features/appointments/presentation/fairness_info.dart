@@ -61,7 +61,7 @@ class AppointmentFairnessInfo extends StatelessWidget {
           final String time = prettyTime(a.recheckTime ?? '');
           rows.add(line(
             Icons.event_available_rounded,
-            'Re-checkup confirmed by your doctor — no approval needed. Your slot is '
+            'Follow-up confirmed by your doctor — no approval needed. Your slot is '
             '$time. Your token number is given at $time, after patients who booked '
             'before then.',
             color: AppColors.success,

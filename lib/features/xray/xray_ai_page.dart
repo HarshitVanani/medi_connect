@@ -183,7 +183,7 @@ class _XrayAiPageState extends State<XrayAiPage> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         surfaceTintColor: AppColors.white,
-        title: Text(_cropping ? 'Crop the X-ray' : 'X-ray AI reading'),
+        title: Text(_cropping ? 'Crop to the chest (CXR)' : 'AI-assisted CXR reading'),
         actions: [
           if (!_cropping && !_running)
             TextButton.icon(
@@ -243,7 +243,7 @@ class _XrayAiPageState extends State<XrayAiPage> {
                             children: [
                               CircularProgressIndicator(color: AppColors.red),
                               SizedBox(height: 14),
-                              Text('Reading the X-ray on this phone…',
+                              Text('Analysing the CXR on this phone…',
                                   style: TextStyle(color: AppColors.inkMuted)),
                             ],
                           ),

@@ -6,6 +6,7 @@ import '../../shared/widgets/app_card.dart';
 import '../account/delete_account.dart';
 import '../auth/data/auth_service.dart';
 import '../reports/presentation/patient_documents_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// Basic profile tab with sign out. Extended later (photo, speciality, etc.).
 class ProfilePage extends StatelessWidget {
@@ -118,7 +119,7 @@ class _DocumentsTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        onTap: () => Navigator.of(context).push(AppRoute<void>(
           builder: (_) => const PatientDocumentsPage(),
         )),
         child: Container(

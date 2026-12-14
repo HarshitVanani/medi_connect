@@ -6,6 +6,7 @@ import '../../shared/widgets/app_card.dart';
 import '../doctors/data/doctor.dart';
 import '../doctors/data/doctor_repository.dart';
 import '../doctors/presentation/doctor_detail_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// Patient's Search tab: find doctors by name, speciality or city.
 class SearchPage extends StatefulWidget {
@@ -155,7 +156,7 @@ class _DoctorCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        AppRoute<void>(
           builder: (_) => DoctorDetailPage(doctor: doctor),
         ),
       ),

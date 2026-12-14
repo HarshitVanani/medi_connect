@@ -196,7 +196,7 @@ class _CurrentAppointmentCardState extends State<_CurrentAppointmentCard> {
     }
     if (a.recheckOf != null) {
       final String time = (a.recheckTime ?? '').isEmpty ? '' : ', ${prettyTime(a.recheckTime!)}';
-      return 'RE-CHECKUP · $when$time';
+      return 'FOLLOW-UP · $when$time';
     }
     return when;
   }
@@ -206,9 +206,9 @@ class _CurrentAppointmentCardState extends State<_CurrentAppointmentCard> {
       case AppointmentStatus.pending:
         return 'WAITING FOR APPROVAL';
       case AppointmentStatus.accepted:
-        return 'IN THE QUEUE';
+        return 'IN OPD QUEUE';
       case AppointmentStatus.examining:
-        return 'WITH THE DOCTOR';
+        return 'IN CONSULTATION';
       case AppointmentStatus.completed:
         return 'COMPLETED';
       case AppointmentStatus.cancelled:
@@ -372,7 +372,7 @@ class _CurrentAppointmentCardState extends State<_CurrentAppointmentCard> {
               a.status == AppointmentStatus.accepted) ...[
             const SizedBox(height: 8),
             Text(
-              'This is a video visit. The doctor will video call you on WhatsApp at ${a.contact} when it is your turn.',
+              'This is a video consultation. The doctor will video call you on WhatsApp at ${a.contact} when it is your turn.',
               style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
           ],
@@ -469,7 +469,7 @@ class _TokenBadge extends StatelessWidget {
               ? "It's your turn — answer the WhatsApp video call"
               : "It's your turn — please go in!";
         } else if (!snap.hasData) {
-          posLabel = 'Your token: #$token';
+          posLabel = 'Your OPD token: #$token';
         } else {
           final q = snap.data!;
           final int nowServing = q.nowServing as int;
@@ -518,7 +518,7 @@ class _TokenBadge extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Your token number',
+                      'Your OPD token',
                       style: t.labelSmall?.copyWith(
                         color: AppColors.inkMuted,
                         letterSpacing: 1.3,

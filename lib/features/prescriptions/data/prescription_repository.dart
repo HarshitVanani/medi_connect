@@ -55,6 +55,30 @@ class PrescriptionRepository {
         .toList();
   }
 
+  /// This patient's earlier prescriptions from this doctor, newest first
+  /// (for "Repeat last prescription" and the patient summary card).
+  Future<List<Prescription>> history({
+    required String doctorUid,
+    required String patientUid,
+    String exceptAppointmentId = '',
+  }) async {
+    final QuerySnapshot<Map<String, dynamic>> snap = await _col
+        .where('doctorUid', isEqualTo: doctorUid)
+        .where('patientUid', isEqualTo: patientUid)
+        .get();
+    final List<Prescription> list = snap.docs
+        .map(Prescription.fromDoc)
+        .where((Prescription p) => p.appointmentId != exceptAppointmentId && p.items.isNotEmpty)
+        .toList();
+    list.sort((Prescription a, Prescription b) {
+      final int byDate = b.date.compareTo(a.date);
+      if (byDate != 0) return byDate;
+      final DateTime ea = a.updatedAt ?? DateTime(2000), eb = b.updatedAt ?? DateTime(2000);
+      return eb.compareTo(ea);
+    });
+    return list;
+  }
+
   /// How often this doctor has prescribed each medicine (lowercase name to
   /// count). Used to rank their favourite medicines first in suggestions.
   Future<Map<String, int>> usageCounts(String doctorUid) async {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/data/concerns.dart';
 import '../../core/theme/app_colors.dart';
 import 'concern_doctors_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// "Choose from top concerns": circles that lead to a list of matching doctors.
 class ConcernsSection extends StatefulWidget {
@@ -64,7 +65,7 @@ class _ConcernsSectionState extends State<ConcernsSection> {
   Widget _tile(BuildContext context, Concern c) {
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        AppRoute<void>(
           builder: (_) => ConcernDoctorsPage(concern: c),
         ),
       ),

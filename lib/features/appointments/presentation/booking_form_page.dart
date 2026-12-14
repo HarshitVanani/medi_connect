@@ -133,7 +133,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'VISIT TYPE',
+              'CONSULTATION TYPE',
               style: t.labelSmall?.copyWith(
                 color: AppColors.inkMuted,
                 letterSpacing: 1.6,
@@ -141,11 +141,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
             ),
             const SizedBox(height: 10),
             OptionChips(
-              options: const ['In-person', 'Video visit'],
-              selected: _visitType == VisitType.video ? 'Video visit' : 'In-person',
+              options: const ['In-clinic (OPD)', 'Video consultation'],
+              selected: _visitType == VisitType.video ? 'Video consultation' : 'In-clinic (OPD)',
               onSelected: (String s) => setState(() {
                 _visitType =
-                    s == 'Video visit' ? VisitType.video : VisitType.inPerson;
+                    s == 'Video consultation' ? VisitType.video : VisitType.inPerson;
               }),
             ),
             const SizedBox(height: 20),
@@ -194,7 +194,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       final String t = (v ?? '').trim();
                       final int age = int.tryParse(_age.text.trim()) ?? 99;
                       if (t.isEmpty) {
-                        return age < 12 ? 'Needed for children' : null;
+                        return age < 12 ? 'Needed for children’s medicine doses' : null;
                       }
                       final double? w = double.tryParse(t);
                       if (w == null || w <= 0 || w > 300) return 'Enter a valid weight';
@@ -282,18 +282,18 @@ class _BookingFormPageState extends State<BookingFormPage> {
               maxLines: 3,
               maxLength: 500,
               decoration: const InputDecoration(
-                labelText: 'Health issue',
+                labelText: 'Chief complaint (your symptoms)',
                 alignLabelWithHint: true,
               ),
               validator: (String? v) => (v == null || v.trim().length < 3)
-                  ? 'Describe the problem briefly'
+                  ? 'Describe your symptoms briefly'
                   : null,
             ),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Visited a doctor for this before?',
+                    'Consulted a doctor for this before?',
                     style: t.bodyMedium?.copyWith(color: AppColors.ink),
                   ),
                 ),
@@ -326,7 +326,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
             SizedBox(
               width: double.infinity,
               child: PrimaryButton(
-                label: 'Send request',
+                label: 'Request appointment',
                 icon: Icons.send_rounded,
                 loading: _loading,
                 onPressed: _submit,

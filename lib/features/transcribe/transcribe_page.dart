@@ -10,6 +10,7 @@ import 'transcript_model.dart';
 import 'transcript_record_page.dart';
 import 'transcript_repository.dart';
 import 'transcript_view_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// Lists the patient's appointments that can be transcribed.
 /// Shows accepted/examining (can record) and completed (view saved transcript).
@@ -118,11 +119,11 @@ class _ApptTile extends StatelessWidget {
         return GestureDetector(
           onTap: () {
             if (_canRecord || !hasTranscript) {
-              Navigator.of(context).push(MaterialPageRoute<void>(
+              Navigator.of(context).push(AppRoute<void>(
                 builder: (_) => TranscriptRecordPage(appointment: appt),
               ));
             } else {
-              Navigator.of(context).push(MaterialPageRoute<void>(
+              Navigator.of(context).push(AppRoute<void>(
                 builder: (_) => TranscriptViewPage(transcript: saved),
               ));
             }
@@ -182,7 +183,7 @@ class _ApptTile extends StatelessWidget {
     Color bg;
     Color fg;
     if (_canRecord) {
-      label = 'Tap to record';
+      label = 'Record consultation';
       bg = AppColors.red.withValues(alpha: 0.1);
       fg = AppColors.red;
     } else {

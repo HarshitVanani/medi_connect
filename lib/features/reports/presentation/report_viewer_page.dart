@@ -11,6 +11,7 @@ import '../data/lab_summary.dart';
 import '../data/lab_value.dart';
 import '../data/medical_report.dart';
 import '../data/report_repository.dart';
+import '../../xray/xray_ai.dart';
 import '../../xray/xray_ai_page.dart';
 import '../../xray/xray_result.dart';
 import '../../xray/xray_widgets.dart';
@@ -18,6 +19,7 @@ import 'lab_edit_page.dart';
 import 'lab_results_view.dart';
 import 'review_note_page.dart';
 import 'report_widgets.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Full-screen report: zoomable pages, the doctor's note, and (for the
 /// doctor) "Mark reviewed". Whoever uploaded it can delete it.
@@ -65,6 +67,18 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
 
   /// Doctor: run the two X-ray models on this phone, then approve or keep private.
   Future<void> _analyseXray() async {
+    if (!XrayAi.supported) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext c) => AlertDialog(
+          title: const Text('X-ray AI runs on the phone'),
+          content: const Text('The X-ray models run offline inside the MediConnect Android app. '
+              'Open this report there to analyse it; the reading you save appears here too.'),
+          actions: <Widget>[TextButton(onPressed: () => Navigator.of(c).pop(), child: const Text('OK'))],
+        ),
+      );
+      return;
+    }
     final NavigatorState nav = Navigator.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     List<Uint8List> pages;
@@ -76,7 +90,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
     }
     if (!mounted || pages.isEmpty) return;
     final XrayAiResult? res = await nav.push<XrayAiResult>(
-      MaterialPageRoute<XrayAiResult>(
+      AppRoute<XrayAiResult>(
         builder: (_) => XrayAiPage(pages: pages, initialPage: _page.clamp(0, pages.length - 1)),
       ),
     );
@@ -115,7 +129,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
     }
     if (!mounted) return;
     final List<LabValue>? values = await nav.push<List<LabValue>>(
-      MaterialPageRoute<List<LabValue>>(
+      AppRoute<List<LabValue>>(
         builder: (_) => LabEditPage(report: _r, pages: pages),
       ),
     );
@@ -143,7 +157,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
 
   Future<void> _review() async {
     final String? text = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
+      AppRoute<String>(
         fullscreenDialog: true,
         builder: (_) => ReviewNotePage(
           report: _r,
@@ -488,7 +502,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _analyseXray,
                       icon: const Icon(Icons.auto_awesome_outlined),
-                      label: const Text('Analyse X-ray with AI'),
+                      label: const Text('AI-assisted CXR reading'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.red,
                         side: const BorderSide(color: AppColors.red),
@@ -503,7 +517,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _readValues,
                       icon: const Icon(Icons.auto_awesome_outlined),
-                      label: const Text('Read values with AI'),
+                      label: const Text('Extract lab values (AI)'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.red,
                         side: const BorderSide(color: AppColors.red),
@@ -520,7 +534,7 @@ class _ReportViewerPageState extends State<ReportViewerPage> {
                       icon: Icon(r.isReviewed
                           ? Icons.edit_note_rounded
                           : Icons.task_alt_rounded),
-                      label: Text(r.isReviewed ? 'Edit note' : 'Mark reviewed + add note'),
+                      label: Text(r.isReviewed ? 'Edit note' : 'Mark reviewed + add clinical note'),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.red,
                         foregroundColor: AppColors.onRed,

@@ -15,6 +15,7 @@ import '../data/prescription_draft.dart';
 import '../../../core/data/medicine_rules.dart';
 import '../data/prescription_repository.dart';
 import '../data/rx_issue.dart';
+import '../data/rx_template.dart';
 import '../pdf/prescription_pdf.dart';
 import 'medicine_composer.dart';
 
@@ -38,6 +39,10 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
   Doctor? _doctor; // for clinic hours
   int _validDays = 30; // prescription valid for
   Map<String, int> _usage = <String, int>{};
+  List<Prescription> _history = <Prescription>[]; // this patient's earlier visits with me
+  late final Stream<List<RxTemplate>> _templates =
+      RxTemplateRepository.instance.watchMine(widget.appointment.doctorUid);
+  bool _repeated = false;
   bool _loading = true;
   bool _saving = false;
   bool _saved = false; // saved to Firestore this visit -> no draft needed
@@ -91,6 +96,16 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
         widget.appointment.doctorUid,
       );
     } catch (_) {}
+    List<Prescription> history = <Prescription>[];
+    try {
+      history = await PrescriptionRepository.instance.history(
+        doctorUid: widget.appointment.doctorUid,
+        patientUid: widget.appointment.patientUid,
+        exceptAppointmentId: widget.appointment.id,
+      );
+    } catch (e) {
+      debugPrint('MEDICONNECT ERROR (history): $e');
+    }
     if (!mounted) return;
     final PrescriptionDraft? draft =
         PrescriptionDrafts.get(widget.appointment.id);
@@ -111,6 +126,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
         _items.addAll(existing.items);
       }
       _usage = usage;
+      _history = history;
       _loading = false;
     });
   }
@@ -133,8 +149,8 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
         ? TimeOfDay(hour: int.tryParse(open[0]) ?? 10, minute: int.tryParse(open[1]) ?? 0)
         : const TimeOfDay(hour: 10, minute: 0);
     final String hoursText = doc != null && doc.hasHours
-        ? 'Clinic hours: ${prettyTime(doc.openTime)} – ${prettyTime(doc.closeTime)}'
-        : 'Tip: add clinic hours in your profile';
+        ? 'OPD hours: ${prettyTime(doc.openTime)} – ${prettyTime(doc.closeTime)}'
+        : 'Tip: add OPD hours in your profile';
     String? hhmm;
     while (hhmm == null) {
       final TimeOfDay? time = await showTimePicker(
@@ -147,7 +163,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
           '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
       if (doc != null && !doc.isOpenAt(v)) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${prettyTime(v)} is outside clinic hours '
+          content: Text('${prettyTime(v)} is outside OPD hours '
               '(${prettyTime(doc.openTime)} – ${prettyTime(doc.closeTime)}). Pick another time.'),
         ));
         continue;
@@ -172,7 +188,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
             title: const Text('Slot already used'),
             content: Text(
               '${taken.map((Prescription p) => p.patientName).join(', ')} already '
-              'has a re-checkup on ${prettyDate(dateKey(picked))} at ${prettyTime(chosenTime)}. '
+              'has a follow-up on ${prettyDate(dateKey(picked))} at ${prettyTime(chosenTime)}. '
               'Both will be seen in that slot, in the order you set them. Use this time anyway?',
             ),
             actions: [
@@ -204,7 +220,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
   /// (The text message is sent when the consultation is finished.)
   Future<void> _saveAndSend() async {
     if (_items.isEmpty) {
-      setState(() => _error = 'Add at least one medicine.');
+      setState(() => _error = 'Add at least one medication.');
       return;
     }
     final Appointment a = widget.appointment;
@@ -257,6 +273,103 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
     }
   }
 
+  /// Adds medicines (from the last visit or a template). Skips ones already
+  /// on the list and, on video visits, ones not allowed by telemedicine rules.
+  int _addMany(List<PrescriptionItem> items, String advice) {
+    final Set<String> have = _items.map((PrescriptionItem i) => i.displayName.toLowerCase()).toSet();
+    final List<String> blocked = <String>[];
+    int added = 0;
+    setState(() {
+      for (final PrescriptionItem i in items) {
+        if (have.contains(i.displayName.toLowerCase())) continue;
+        if (widget.appointment.isVideo && isTeleProhibited(i.name)) {
+          blocked.add(i.displayName);
+          continue;
+        }
+        _items.add(i);
+        have.add(i.displayName.toLowerCase());
+        added++;
+      }
+      if (_advice.text.trim().isEmpty && advice.trim().isNotEmpty) _advice.text = advice;
+      _error = null;
+    });
+    if (blocked.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Not added in a teleconsultation (Telemedicine Practice Guidelines): ${blocked.join(', ')}'),
+      ));
+    }
+    return added;
+  }
+
+  void _repeatLast() {
+    final Prescription last = _history.first;
+    final int n = _addMany(last.items, last.advice);
+    setState(() => _repeated = true);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(n == 0
+          ? 'Those medications are already on the Rx.'
+          : 'Added $n medication${n == 1 ? '' : 's'} from ${prettyDate(last.date)}. Change or remove any below.'),
+    ));
+  }
+
+  void _useTemplate(RxTemplate tpl) {
+    final int n = _addMany(tpl.items, tpl.advice);
+    RxTemplateRepository.instance.markUsed(tpl.id).catchError((Object _) {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(n == 0
+          ? '"${tpl.name}": those medications are already on the Rx.'
+          : 'Added $n medication${n == 1 ? '' : 's'} from "${tpl.name}".'),
+    ));
+  }
+
+  Future<void> _saveTemplate() async {
+    if (_items.isEmpty) return;
+    final String suggested = _diagnosis.text.trim().split('\n').first;
+    final String? name = await showDialog<String>(
+      context: context,
+      builder: (_) => _TemplateNameDialog(initial: suggested.length > 40 ? suggested.substring(0, 40) : suggested),
+    );
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    try {
+      await RxTemplateRepository.instance.save(
+        doctorUid: widget.appointment.doctorUid,
+        name: name.trim(),
+        items: List<PrescriptionItem>.from(_items),
+        advice: _advice.text.trim(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Saved "${name.trim()}" with ${_items.length} medication${_items.length == 1 ? '' : 's'}.'),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AuthService.friendlyError(e))));
+    }
+  }
+
+  Future<void> _deleteTemplate(RxTemplate tpl) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: Text('Delete "${tpl.name}"?'),
+        content: const Text('The template is removed. Prescriptions already written are not changed.'),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      try {
+        await RxTemplateRepository.instance.delete(tpl.id);
+      } catch (_) {}
+    }
+  }
+
   Widget _label(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 10),
@@ -296,7 +409,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                         ),
                       ),
                       Text(
-                        'Write\nprescription.',
+                        'Rx\npad.',
                         style: t.displaySmall?.copyWith(
                           color: AppColors.ink,
                           fontWeight: FontWeight.w300,
@@ -310,7 +423,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                       ),
-                      _label('Diagnosis / notes'),
+                      _label('Provisional diagnosis / clinical notes'),
                       const DictationLanguageChips(),
                       const SizedBox(height: 8),
                       TextField(
@@ -318,11 +431,52 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                         maxLines: 3,
                         maxLength: 1000,
                         decoration: InputDecoration(
-                          hintText: 'Findings, diagnosis, observations — or tap 🎤 and speak',
+                          hintText: 'Clinical findings, provisional diagnosis — or tap 🎤 to dictate',
                           suffixIcon: DictateButton(controller: _diagnosis),
                         ),
                       ),
-                      _label('Medicines (${_items.length})'),
+                      _label('Rx · medications (${_items.length})'),
+                      if (_history.isNotEmpty && !_repeated) ...[
+                        _RepeatLastCard(last: _history.first, onRepeat: _repeatLast),
+                        const SizedBox(height: 10),
+                      ],
+                      StreamBuilder<List<RxTemplate>>(
+                        stream: _templates,
+                        builder: (BuildContext context, AsyncSnapshot<List<RxTemplate>> snap) {
+                          final List<RxTemplate> list = snap.data ?? const <RxTemplate>[];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text('MY RX TEMPLATES',
+                                    style: t.labelSmall?.copyWith(
+                                        color: AppColors.inkMuted, letterSpacing: 1.4, fontWeight: FontWeight.w600)),
+                                for (final RxTemplate tpl in list)
+                                  GestureDetector(
+                                    onLongPress: () => _deleteTemplate(tpl),
+                                    child: ActionChip(
+                                      avatar: const Icon(Icons.bolt_rounded, size: 16, color: AppColors.red),
+                                      label: Text('${tpl.name} · ${tpl.items.length}'),
+                                      onPressed: () => _useTemplate(tpl),
+                                      backgroundColor: AppColors.creamDeep,
+                                      side: const BorderSide(color: AppColors.line),
+                                      labelStyle: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                if (list.isEmpty)
+                                  Text('Save a standard Rx once (e.g. for URTI), add it with one tap.',
+                                      style: t.bodySmall?.copyWith(color: AppColors.inkMuted)),
+                                if (list.isNotEmpty)
+                                  Text('Long-press to delete',
+                                      style: t.bodySmall?.copyWith(color: AppColors.inkMuted)),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                       ..._items.asMap().entries.map(
                             (MapEntry<int, PrescriptionItem> e) => Padding(
                               padding: const EdgeInsets.only(bottom: 10),
@@ -334,8 +488,19 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                               ),
                             ),
                           ),
+                      if (_items.isNotEmpty)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _saveTemplate,
+                            icon: const Icon(Icons.bookmark_add_outlined, color: AppColors.red),
+                            label: Text('Save these ${_items.length} as an Rx template',
+                                style: const TextStyle(color: AppColors.red)),
+                          ),
+                        ),
                       MedicineComposer(
                         usage: _usage,
+                        doctorUid: a.doctorUid,
                         onAdd: (PrescriptionItem item) {
                           // Telemedicine rules: no Schedule X / narcotic /
                           // psychotropic medicines in a video consultation.
@@ -345,11 +510,11 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                               context: context,
                               builder: (BuildContext ctx) => AlertDialog(
                                 icon: const Icon(Icons.block_rounded, color: AppColors.danger),
-                                title: const Text('Not allowed on video visits'),
+                                title: const Text('Not permitted in teleconsultation'),
                                 content: Text(
                                   '${item.displayName} is a Schedule X / narcotic or psychotropic '
                                   'medicine. The Telemedicine Practice Guidelines do not allow it '
-                                  'in a video consultation. Please see the patient in person.',
+                                  'in a teleconsultation. Please examine the patient in person (OPD).',
                                 ),
                                 actions: [
                                   TextButton(
@@ -367,17 +532,17 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                           });
                         },
                       ),
-                      _label('Advice'),
+                      _label('Advice & investigations'),
                       TextField(
                         controller: _advice,
                         maxLines: 3,
                         maxLength: 1000,
                         decoration: InputDecoration(
-                          hintText: 'Diet, rest, precautions — or tap 🎤 and speak',
+                          hintText: 'Diet, rest, precautions, investigations advised — or tap 🎤 to dictate',
                           suffixIcon: DictateButton(controller: _advice),
                         ),
                       ),
-                      _label('Prescription valid for'),
+                      _label('Rx validity'),
                       Wrap(
                         spacing: 8,
                         runSpacing: 6,
@@ -440,7 +605,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                       SizedBox(
                         width: double.infinity,
                         child: PrimaryButton(
-                          label: 'Save & send to patient on WhatsApp',
+                          label: 'Sign & send Rx to patient (WhatsApp)',
                           icon: Icons.send_rounded,
                           loading: _saving,
                           onPressed: _saveAndSend,
@@ -448,7 +613,7 @@ class _PrescriptionPageState extends State<PrescriptionPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Optional. Or just go back and tap "Finish consultation": '
+                        'Optional. Or go back and tap "Complete consultation": '
                         'it saves this prescription and sends it to the patient '
                         'on WhatsApp as a message.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -520,6 +685,107 @@ class _ItemCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Last visit" card: one tap copies those medicines (and advice) in.
+class _RepeatLastCard extends StatelessWidget {
+  final Prescription last;
+  final VoidCallback onRepeat;
+
+  const _RepeatLastCard({required this.last, required this.onRepeat});
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme t = Theme.of(context).textTheme;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.history_rounded, size: 18, color: AppColors.red),
+              const SizedBox(width: 6),
+              Text('LAST RX · ${prettyDate(last.date).toUpperCase()}',
+                  style: t.labelSmall?.copyWith(color: AppColors.red, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          if (last.diagnosis.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(last.diagnosis.split('\n').first,
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          ],
+          const SizedBox(height: 6),
+          for (final PrescriptionItem i in last.items.take(5))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text('• ${i.displayName} — ${i.directions}',
+                  style: t.bodySmall?.copyWith(color: AppColors.ink)),
+            ),
+          if (last.items.length > 5)
+            Text('+ ${last.items.length - 5} more', style: t.bodySmall?.copyWith(color: AppColors.inkMuted)),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onRepeat,
+              icon: const Icon(Icons.replay_rounded),
+              label: Text('Repeat last Rx: ${last.items.length} medication${last.items.length == 1 ? '' : 's'}'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.red,
+                foregroundColor: AppColors.onRed,
+                shape: const StadiumBorder(),
+                minimumSize: const Size.fromHeight(46),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for a template name. Owns its controller, disposed after closing.
+class _TemplateNameDialog extends StatefulWidget {
+  final String initial;
+
+  const _TemplateNameDialog({required this.initial});
+
+  @override
+  State<_TemplateNameDialog> createState() => _TemplateNameDialogState();
+}
+
+class _TemplateNameDialogState extends State<_TemplateNameDialog> {
+  late final TextEditingController _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Save as Rx template'),
+      content: TextField(
+        controller: _c,
+        autofocus: true,
+        maxLength: 40,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: const InputDecoration(hintText: 'e.g. Viral fever, GERD, Acute pharyngitis'),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: <Widget>[
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(
+          onPressed: _c.text.trim().isEmpty ? null : () => Navigator.of(context).pop(_c.text.trim()),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

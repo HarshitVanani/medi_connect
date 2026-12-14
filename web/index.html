@@ -18,21 +18,39 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="MediConnect: book your doctor, follow the live queue and keep prescriptions and reports in one place.">
+  <meta name="theme-color" content="#D4403A">
+  <meta name="robots" content="noindex">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="medi_connect">
+  <meta name="apple-mobile-web-app-title" content="MediConnect">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>medi_connect</title>
+  <title>MediConnect</title>
   <link rel="manifest" href="manifest.json">
+<style>
+    html, body { margin: 0; height: 100%; background: #D4403A; }
+    #mc-loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 18px; font-family: system-ui, sans-serif; color: #fff; }
+    #mc-loading img { width: 96px; height: 96px; border-radius: 24px; animation: mc-beat 1.2s ease-in-out infinite; }
+    @keyframes mc-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  </style>
 </head>
 <body>
+  <!-- Shown while Flutter loads; the app's own opening animation takes over. -->
+  <div id="mc-loading"><img src="icons/Icon-192.png" alt=""><div>Loading MediConnect…</div></div>
+  <script>
+    // Remove the loading screen as soon as Flutter has drawn its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('mc-loading');
+      if (el) el.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

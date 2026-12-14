@@ -87,7 +87,7 @@ class DoctorHomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Today at a glance',
+                  'Today’s OPD',
                   style: t.titleLarge?.copyWith(
                     color: AppColors.ink,
                     fontWeight: FontWeight.w600,
@@ -96,24 +96,24 @@ class DoctorHomePage extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _Stat(value: waiting, label: 'Waiting for approval')),
+                    Expanded(child: _Stat(value: waiting, label: 'Pending requests')),
                     const SizedBox(width: 12),
-                    Expanded(child: _Stat(value: queue, label: 'In the queue')),
+                    Expanded(child: _Stat(value: queue, label: 'In OPD queue')),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _Stat(value: done, label: 'Completed today')),
+                    Expanded(child: _Stat(value: done, label: 'Consultations done')),
                     const SizedBox(width: 12),
-                    Expanded(child: _Stat(value: videoToday, label: 'Video visits')),
+                    Expanded(child: _Stat(value: videoToday, label: 'Teleconsultations')),
                   ],
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    label: 'Open appointments',
+                    label: 'Open OPD queue',
                     icon: Icons.arrow_forward_rounded,
                     onPressed: () => ShellNavigation.requestedTab.value = 1,
                   ),

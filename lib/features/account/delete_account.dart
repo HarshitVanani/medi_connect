@@ -188,8 +188,17 @@ class AccountDeletion {
       }
     }
 
-    // 5 · Doctor profile (before the user doc: the rule checks the doctor role there).
+    // 5 · Doctor: templates, voice counts, then the profile (before the user
+    // doc: the rule checks the doctor role there).
     if (isDoctor) {
+      final QuerySnapshot<Map<String, dynamic>> tpl =
+          await db.collection('rxTemplates').where('doctorUid', isEqualTo: uid).get();
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> d in tpl.docs) {
+        await d.reference.delete();
+      }
+      try {
+        await db.collection('voiceStats').doc(uid).delete();
+      } catch (_) {}
       await db.collection('doctors').doc(uid).delete();
     }
 

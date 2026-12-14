@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../appointments/presentation/booking_form_page.dart';
 import '../data/doctor.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// What a patient sees when opening a doctor from search.
 class DoctorDetailPage extends StatelessWidget {
@@ -77,7 +78,7 @@ class DoctorDetailPage extends StatelessWidget {
                       ),
                       InfoRow(
                         icon: Icons.verified_outlined,
-                        label: 'Registration no.',
+                        label: 'MCI / NMC reg. no.',
                         value: doctor.regNo,
                       ),
                       InfoRow(
@@ -102,7 +103,7 @@ class DoctorDetailPage extends StatelessWidget {
                       ),
                       InfoRow(
                         icon: Icons.schedule_rounded,
-                        label: 'Clinic hours',
+                        label: 'OPD hours',
                         value: doctor.hasHours
                             ? '${prettyTime(doctor.openTime)} – ${prettyTime(doctor.closeTime)}'
                             : '',
@@ -119,10 +120,10 @@ class DoctorDetailPage extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    label: 'Book appointment',
+                    label: 'Book consultation',
                     icon: Icons.arrow_forward_rounded,
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      AppRoute<void>(
                         builder: (_) => BookingFormPage(doctor: doctor),
                       ),
                     ),

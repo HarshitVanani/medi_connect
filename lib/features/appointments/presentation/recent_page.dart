@@ -10,6 +10,7 @@ import '../../prescriptions/presentation/prescription_detail_page.dart';
 import '../data/appointment.dart';
 import '../data/appointment_repository.dart';
 import 'visit_badge.dart';
+import '../../../shared/widgets/responsive.dart';
 
 /// Doctor's "Recent" tab: consultations already completed, newest first.
 class RecentPage extends StatefulWidget {
@@ -50,12 +51,12 @@ class _RecentPageState extends State<RecentPage> {
       final Prescription? p = await PrescriptionRepository.instance.get(a.id);
       if (p == null) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('No prescription was written for this visit.')),
+          const SnackBar(content: Text('No Rx was written for this consultation.')),
         );
         return;
       }
       navigator.push(
-        MaterialPageRoute<void>(
+        AppRoute<void>(
           builder: (_) => PrescriptionDetailPage(prescription: p),
         ),
       );
@@ -164,7 +165,7 @@ class _RecentPageState extends State<RecentPage> {
                               onChanged: (String v) =>
                                   setState(() => _query = v.trim().toLowerCase()),
                               decoration: InputDecoration(
-                                hintText: 'Search patient, issue, phone…',
+                                hintText: 'Search patient, complaint, phone…',
                                 prefixIcon: const Icon(Icons.search_rounded),
                                 suffixIcon: _query.isEmpty
                                     ? null

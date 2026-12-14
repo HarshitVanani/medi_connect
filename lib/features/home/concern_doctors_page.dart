@@ -9,6 +9,7 @@ import '../appointments/presentation/booking_form_page.dart';
 import '../doctors/data/doctor.dart';
 import '../doctors/data/doctor_repository.dart';
 import '../doctors/presentation/doctor_detail_page.dart';
+import '../../shared/widgets/responsive.dart';
 
 /// Doctors for one concern, with direct "Book visit" and "Video visit" buttons.
 class ConcernDoctorsPage extends StatelessWidget {
@@ -103,7 +104,7 @@ class _DoctorBookingCard extends StatelessWidget {
 
   void _book(BuildContext context, String visitType) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppRoute<void>(
         builder: (_) => BookingFormPage(doctor: doctor, initialVisitType: visitType),
       ),
     );
@@ -124,7 +125,7 @@ class _DoctorBookingCard extends StatelessWidget {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              AppRoute<void>(
                 builder: (_) => DoctorDetailPage(doctor: doctor),
               ),
             ),
@@ -176,7 +177,7 @@ class _DoctorBookingCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _book(context, VisitType.video),
                   icon: const Icon(Icons.videocam_outlined, size: 18),
-                  label: const Text('Video visit'),
+                  label: const Text('Video consult'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.red,
                     side: const BorderSide(color: AppColors.red),
@@ -196,7 +197,7 @@ class _DoctorBookingCard extends StatelessWidget {
                     minimumSize: const Size.fromHeight(46),
                     textStyle: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  child: const Text('Book visit'),
+                  child: const Text('Book OPD visit'),
                 ),
               ),
             ],
