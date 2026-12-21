@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -28,7 +29,13 @@ class PatientHomePage extends StatelessWidget {
     final user = AuthService.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
     final TextTheme t = Theme.of(context).textTheme;
-    final String name = (user.displayName ?? '').trim();
+
+    // Name comes live from the users doc, so an edit in My Health shows here at once.
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: AuthService.instance.userDoc(user.uid),
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> userSnap) {
+    final String docName = ((userSnap.data?.data()?['name'] as String?) ?? '').trim();
+    final String name = docName.isNotEmpty ? docName : (user.displayName ?? '').trim();
     final String initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
     return SafeArea(
@@ -162,6 +169,8 @@ class PatientHomePage extends StatelessWidget {
           },
         ),
       ),
+    );
+      },
     );
   }
 }

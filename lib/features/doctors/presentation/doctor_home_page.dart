@@ -11,6 +11,8 @@ import '../../appointments/data/appointment_repository.dart';
 import '../../auth/data/auth_service.dart';
 import '../../shell/shell_navigation.dart';
 import '../../../shared/widgets/responsive.dart';
+import '../data/doctor.dart';
+import '../data/doctor_repository.dart';
 import 'doctor_analytics_page.dart';
 
 /// Doctor Home: today at a glance.
@@ -22,8 +24,17 @@ class DoctorHomePage extends StatelessWidget {
     final user = AuthService.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
     final TextTheme t = Theme.of(context).textTheme;
-    final String name = (user.displayName ?? '').trim();
-    final String initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+
+    // The name comes live from the doctor profile, so an edit shows here at once.
+    return StreamBuilder<Doctor?>(
+      stream: DoctorRepository.instance.watchOne(user.uid),
+      builder: (BuildContext context, AsyncSnapshot<Doctor?> docSnap) {
+    final Doctor? doctor = docSnap.data;
+    final String name = (doctor != null && doctor.name.trim().isNotEmpty)
+        ? doctor.name.trim()
+        : (user.displayName ?? '').trim();
+    final String bare = name.replaceFirst(RegExp(r'^dr\.?\s+', caseSensitive: false), '').trim();
+    final String initial = bare.isNotEmpty ? bare[0].toUpperCase() : '?';
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -142,6 +153,8 @@ class DoctorHomePage extends StatelessWidget {
           },
         ),
       ),
+    );
+      },
     );
   }
 }

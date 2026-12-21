@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/user_role.dart';
@@ -6,6 +7,7 @@ import '../../shared/widgets/app_card.dart';
 import '../account/delete_account.dart';
 import '../auth/data/auth_service.dart';
 import '../reports/presentation/patient_documents_page.dart';
+import 'patient_details.dart';
 import '../../shared/widgets/responsive.dart';
 
 /// Basic profile tab with sign out. Extended later (photo, speciality, etc.).
@@ -18,8 +20,15 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme t = Theme.of(context).textTheme;
     final user = AuthService.instance.currentUser;
-    final String name = (user?.displayName ?? '').trim();
-    final String email = user?.email ?? '';
+    if (user == null) return const SizedBox.shrink();
+    final String email = user.email ?? '';
+
+    // Name comes live from the users doc, so an edit shows here at once.
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: AuthService.instance.userDoc(user.uid),
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snap) {
+    final String docName = ((snap.data?.data()?['name'] as String?) ?? '').trim();
+    final String name = docName.isNotEmpty ? docName : (user.displayName ?? '').trim();
     final String initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
     return SafeArea(
@@ -83,6 +92,20 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             if (role == UserRole.patient) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(AppRoute<void>(
+                  builder: (_) => const EditPatientDetailsPage(),
+                )),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit details'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.red,
+                  side: const BorderSide(color: AppColors.line),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size.fromHeight(48),
+                ),
+              ),
               const SizedBox(height: 16),
               const _DocumentsTile(),
             ],
@@ -103,6 +126,8 @@ class ProfilePage extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

@@ -6,6 +6,7 @@ import '../../../shared/widgets/auth_scaffold.dart';
 import '../../../shared/widgets/option_chips.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../auth/data/auth_service.dart';
+import '../../profile/patient_details.dart';
 import '../../doctors/data/doctor.dart';
 import '../../shell/shell_navigation.dart';
 import '../data/appointment.dart';
@@ -50,6 +51,27 @@ class _BookingFormPageState extends State<BookingFormPage> {
     _name = TextEditingController(
       text: AuthService.instance.currentUser?.displayName ?? '',
     );
+    _prefill();
+  }
+
+  /// Fill empty fields from My Health → Edit details (the patient can still change them).
+  Future<void> _prefill() async {
+    final String? uid = AuthService.instance.currentUser?.uid;
+    if (uid == null) return;
+    final PatientDetails d = await PatientDetails.load(uid);
+    if (!mounted) return;
+    void put(TextEditingController c, String v) {
+      if (c.text.trim().isEmpty && v.isNotEmpty) c.text = v;
+    }
+    setState(() {
+      put(_contact, d.phone);
+      put(_age, d.age?.toString() ?? '');
+      put(_weight, d.weightKg == null ? '' : d.weightKg!.toStringAsFixed(d.weightKg! % 1 == 0 ? 0 : 1));
+      put(_address, d.address);
+      put(_city, d.city);
+      put(_pincode, d.pincode);
+      if (_sex.isEmpty) _sex = d.sex;
+    });
   }
 
   @override

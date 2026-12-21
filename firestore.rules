@@ -102,6 +102,14 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['urgentSigns', 'urgentAt']);
 
+      // Patient renames themselves (My Health → Edit details): only the name changes.
+      allow update: if isSignedIn() &&
+        resource.data.patientUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientName']) &&
+        request.resource.data.patientName is string &&
+        request.resource.data.patientName.size() >= 2 &&
+        request.resource.data.patientName.size() <= 60;
+
       // Doctor: accept, decline, priority, examine, complete, no-show,
       // review urgent flags. Booking number, time and people never change.
       allow update: if isSignedIn() &&
@@ -166,6 +174,14 @@ service cloud.firestore {
       allow create, update: if isSignedIn() &&
         request.resource.data.doctorUid == request.auth.uid &&
         isDoctor();
+
+      // Patient renames themselves (My Health → Edit details): only the name changes.
+      allow update: if isSignedIn() &&
+        resource.data.patientUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientName']) &&
+        request.resource.data.patientName is string &&
+        request.resource.data.patientName.size() >= 2 &&
+        request.resource.data.patientName.size() <= 60;
     }
 
     // ── Prescription verification (pharmacist QR page) ──────────────────────
@@ -227,6 +243,14 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'doctorNote', 'reviewedAt', 'labValues', 'labReadAt',
                    'xrayAi', 'xrayAiAt']);
+
+      // Patient renames themselves (My Health → Edit details): only the name changes.
+      allow update: if isSignedIn() &&
+        resource.data.patientUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientName']) &&
+        request.resource.data.patientName is string &&
+        request.resource.data.patientName.size() >= 2 &&
+        request.resource.data.patientName.size() <= 60;
 
       allow delete: if isSignedIn() &&
         resource.data.uploaderUid == request.auth.uid;

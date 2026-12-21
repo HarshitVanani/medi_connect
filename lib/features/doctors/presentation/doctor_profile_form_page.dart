@@ -152,11 +152,29 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
         signaturePng: _signature,
       );
       await DoctorRepository.instance.save(uid, doctor);
+      await _syncAccountName(uid, doctor.name);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) setState(() => _error = AuthService.friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Keep the login name and the users doc in step with the profile name, so the
+  /// dashboard, sidebar and everything else show the new name too.
+  Future<void> _syncAccountName(String uid, String name) async {
+    final String n = name.trim();
+    if (n.isEmpty) return;
+    try {
+      final user = AuthService.instance.currentUser;
+      if (user != null && (user.displayName ?? '') != n) {
+        await user.updateDisplayName(n);
+        await user.reload();
+      }
+      await FirebaseFirestore.instance.collection('users').doc(uid).set(<String, dynamic>{'name': n}, SetOptions(merge: true));
+    } catch (_) {
+      // The doctor profile itself is saved; the dashboard reads it directly anyway.
     }
   }
 

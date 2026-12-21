@@ -2,6 +2,7 @@
 /// video consultation. A safety aid for doctors, not a legal database:
 /// the official Schedule H / H1 / X lists and the Telemedicine Practice
 /// Guidelines (2020) always take priority.
+library;
 
 /// Commonly sold without a prescription (no "Rx" tag). Everything else,
 /// including anything typed that is not in the catalog, is tagged "Rx".

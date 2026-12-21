@@ -616,11 +616,9 @@ class _NowServingCardState extends State<_NowServingCard> {
             if (timerRunning) ...[
               const SizedBox(height: 8),
               Text(
-                (current.isVideo
+                '${current.isVideo
                         ? 'Waiting for the patient to join the teleconsultation. '
-                        : 'Waiting for the patient to enter the consultation room. ') +
-                'No-show available after '
-                '${(_secondsLeft ~/ 60)}:${(_secondsLeft % 60).toString().padLeft(2, '0')}.',
+                        : 'Waiting for the patient to enter the consultation room. '}No-show available after ${(_secondsLeft ~/ 60)}:${(_secondsLeft % 60).toString().padLeft(2, '0')}.',
                 style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
               ),
             ],

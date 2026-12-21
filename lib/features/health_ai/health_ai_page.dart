@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/data/concerns.dart';
 import '../../core/theme/app_colors.dart';
-import '../../shared/widgets/app_background.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/primary_button.dart';
 import '../home/concern_doctors_page.dart';
