@@ -48,15 +48,22 @@ class _ConcernsSectionState extends State<ConcernsSection> {
           ],
         ),
         const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: 3,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          mainAxisSpacing: 14,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.82,
-          children: list.map((Concern c) => _tile(context, c)).toList(),
+        // Fixed tile height: on a wide (web) screen 3 huge columns left a big empty gap,
+        // so wide screens get 6 columns and every tile stays about 130 px tall.
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final int cols = box.maxWidth >= 700 ? 6 : 3;
+            return GridView.count(
+              crossAxisCount: cols,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 8,
+              childAspectRatio: cols == 3 ? 0.82 : ((box.maxWidth - 8 * (cols - 1)) / cols) / 130,
+              children: list.map((Concern c) => _tile(context, c)).toList(),
+            );
+          },
         ),
       ],
     );
