@@ -116,7 +116,7 @@ class _ReportUploadFormState extends State<ReportUploadForm> {
       }
       if (skipped > 0) _say('Only the first ${ReportImages.maxPages} pages were added.');
     } catch (e) {
-      _say('Could not add the photo. $e');
+      _say(e is FormatException ? e.message : 'Could not add the photo. $e');
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -150,7 +150,7 @@ class _ReportUploadFormState extends State<ReportUploadForm> {
         _say('Only the first ${ReportImages.maxPages} pages were added.');
       }
     } catch (e) {
-      _say('Could not open the PDF. $e');
+      _say(e is FormatException ? e.message : 'Could not open the PDF. $e');
     } finally {
       if (mounted) setState(() => _working = false);
     }

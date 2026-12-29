@@ -18,6 +18,8 @@ import '../prescriptions/presentation/documents_page.dart';
 import '../profile/profile_page.dart';
 import '../reports/presentation/doctor_reports_page.dart';
 import '../search/search_page.dart';
+import '../auth/data/auth_service.dart';
+import '../doctors/data/doctor_repository.dart';
 import '../notifications/push_service.dart';
 import 'shell_navigation.dart';
 
@@ -42,6 +44,11 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     ShellNavigation.requestedTab.addListener(_onTabRequested);
     PushService.start(); // register this phone for appointment alerts
+    // Security: move an old public signature into the doctor's private doc.
+    final String? uid = AuthService.instance.currentUser?.uid;
+    if (widget.role == UserRole.doctor && uid != null) {
+      DoctorRepository.instance.migrateSignature(uid);
+    }
   }
 
   @override

@@ -1,0 +1,15 @@
+# gitleaks configuration: default rules + allow-list for Firebase client config.
+# Firebase API keys in firebase_options.dart / google-services.json are public
+# identifiers by design (security comes from Firestore rules and the key
+# restrictions set in Google Cloud Console), so they are not secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Firebase client configuration (public by design)"
+paths = [
+  '''lib/firebase_options\.dart''',
+  '''android/app/google-services\.json''',
+  '''ios/Runner/GoogleService-Info\.plist''',
+  '''web/index\.html''',
+]

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../auth/data/auth_service.dart';
+import '../doctors/data/doctor_repository.dart';
 import '../reports/data/medical_report.dart';
 import '../reports/data/report_repository.dart';
 
@@ -199,6 +200,7 @@ class AccountDeletion {
       try {
         await db.collection('voiceStats').doc(uid).delete();
       } catch (_) {}
+      await DoctorRepository.instance.deletePrivate(uid); // private signature
       await db.collection('doctors').doc(uid).delete();
     }
 

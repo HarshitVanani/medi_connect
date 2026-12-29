@@ -62,6 +62,12 @@ class _DoctorProfileFormPageState extends State<DoctorProfileFormPage> {
         },
         onError: (Object e) => debugPrint('MEDICONNECT ERROR (reg no): $e'),
       );
+      // The signature lives in the doctor's private doc (not the public profile).
+      if (_signature.isEmpty) {
+        DoctorRepository.instance.signature(uid).then((String png) {
+          if (png.isNotEmpty && mounted && _signature.isEmpty) setState(() => _signature = png);
+        });
+      }
     }
     _city = TextEditingController(text: d?.city ?? '');
     _address = TextEditingController(text: d?.clinicAddress ?? '');

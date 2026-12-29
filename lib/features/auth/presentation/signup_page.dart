@@ -173,8 +173,14 @@ class _SignupPageState extends State<SignupPage> {
                       : Icons.visibility_off_outlined),
                 ),
               ),
-              validator: (v) =>
-                  (v == null || v.length < 6) ? 'Use at least 6 characters' : null,
+              validator: (v) {
+                final String p = v ?? '';
+                if (p.length < 8) return 'Use at least 8 characters';
+                if (!RegExp(r'[A-Za-z]').hasMatch(p) || !RegExp(r'[0-9]').hasMatch(p)) {
+                  return 'Use letters and at least one number';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 16),
             TextFormField(

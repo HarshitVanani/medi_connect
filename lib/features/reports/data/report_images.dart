@@ -11,6 +11,8 @@ class ReportImages {
   static const int maxPages = 5;
   static const int _maxWidth = 1400;
   static const int _targetBytes = 500 * 1024;
+  /// Largest original photo or PDF the app will process.
+  static const int maxInputBytes = 25 * 1024 * 1024;
 
   /// Re-encodes a photo as a compressed JPEG page.
   static Future<Uint8List> compressPhoto(Uint8List bytes) =>
@@ -21,6 +23,13 @@ class ReportImages {
 
   /// Turns the first [maxPages] pages of a PDF into compressed JPEG pages.
   static Future<List<Uint8List>> pdfPages(Uint8List pdf) async {
+    // A real PDF starts with "%PDF" (checked by content, not the file name).
+    if (pdf.length < 5 || pdf[0] != 0x25 || pdf[1] != 0x50 || pdf[2] != 0x44 || pdf[3] != 0x46) {
+      throw const FormatException('This file is not a PDF.');
+    }
+    if (pdf.length > maxInputBytes) {
+      throw const FormatException('This PDF is too large (over 25 MB).');
+    }
     final List<Uint8List> out = <Uint8List>[];
     await for (final PdfRaster page in Printing.raster(pdf, dpi: 150)) {
       out.add(await compute(_encodeRaw, <String, Object>{
@@ -36,6 +45,8 @@ class ReportImages {
 
 Uint8List _shrink(img.Image image) {
   img.Image im = image;
+  // Privacy: drop all EXIF metadata (GPS location, phone model, time).
+  im.exif = img.ExifData();
   if (im.width > ReportImages._maxWidth) {
     im = img.copyResize(im, width: ReportImages._maxWidth);
   }
@@ -48,6 +59,7 @@ Uint8List _shrink(img.Image image) {
     } else {
       im = img.copyResize(im, width: (im.width * 0.8).round());
     }
+    im.exif = img.ExifData();
     jpg = img.encodeJpg(im, quality: q);
     if (im.width < 500) break;
   }
@@ -55,8 +67,15 @@ Uint8List _shrink(img.Image image) {
 }
 
 Uint8List _compressEncoded(Uint8List bytes) {
+  // Only real images are accepted: anything the decoder can't read (a renamed
+  // file, a corrupt or unsupported format) is refused instead of uploaded as is.
+  if (bytes.length > ReportImages.maxInputBytes) {
+    throw const FormatException('This photo is too large (over 25 MB).');
+  }
   final img.Image? decoded = img.decodeImage(bytes);
-  if (decoded == null) return bytes;
+  if (decoded == null) {
+    throw const FormatException('This file is not a supported image. Please choose a JPG or PNG photo.');
+  }
   return _shrink(img.bakeOrientation(decoded));
 }
 

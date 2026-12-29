@@ -1,0 +1,80 @@
+# MediConnect CI: runs on every push and pull request (free GitHub Actions minutes).
+# lint → unit tests → security-rules tests → secret scan → dependency audit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Analyze and test (Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.5'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  firestore-rules:
+    name: Security rules tests (Firestore emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install test tools
+        working-directory: test/firestore_rules
+        run: npm install --no-audit --no-fund
+      - name: Run rules tests
+        working-directory: test/firestore_rules
+        run: npm test
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        run: |
+          curl -sSL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          tar xzf gl.tgz gitleaks
+          ./gitleaks git --no-banner --redact --config .gitleaks.toml .
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Cloud Functions packages (npm audit, high and critical)
+        working-directory: functions
+        run: |
+          npm install --no-fund --package-lock-only
+          npm audit --audit-level=high --omit=dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.5'
+          channel: stable
+      - name: Flutter packages (report only)
+        run: |
+          flutter pub get
+          flutter pub outdated --no-dev-dependencies || true

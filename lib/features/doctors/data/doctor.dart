@@ -15,7 +15,9 @@ class Doctor {
   final String openTime; // HH:mm clinic opens ('' = not set)
   final String closeTime; // HH:mm clinic closes
   final String regNo; // MCI / NMC / state council registration number
-  final String signaturePng; // base64 PNG drawn by the doctor ('' = none)
+  /// Base64 PNG drawn by the doctor ('' = none). Only filled for the doctor
+  /// themselves (from doctors/{uid}/private/signature) or old profiles.
+  final String signaturePng;
 
   const Doctor({
     required this.uid,
@@ -68,7 +70,8 @@ class Doctor {
       'openTime': openTime,
       'closeTime': closeTime,
       'regNo': regNo,
-      'signaturePng': signaturePng,
+      // The signature is NOT stored on the public profile (anyone signed in
+      // can read it). DoctorRepository.save keeps it in doctors/{uid}/private.
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }

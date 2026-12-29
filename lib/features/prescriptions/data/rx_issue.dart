@@ -63,6 +63,10 @@ class RxIssue {
       } catch (_) {}
     }
     if (code.isEmpty) code = newCode();
+    // Signature: from the doctor's private doc (old profiles: the public one).
+    String signature = p.doctorSignature;
+    if (signature.isEmpty) signature = d?.signaturePng ?? '';
+    if (signature.isEmpty) signature = await DoctorRepository.instance.signature(p.doctorUid);
     final DateTime base = DateTime.tryParse(p.date) ?? DateTime.now();
     final Doctor? doc = d;
     final String address = doc == null
@@ -93,6 +97,7 @@ class RxIssue {
       patientAge: a.patientAge,
       patientSex: a.patientSex,
       patientWeightKg: a.patientWeightKg,
+      doctorSignature: signature,
     );
   }
 

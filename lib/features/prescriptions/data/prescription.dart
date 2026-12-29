@@ -122,6 +122,9 @@ class Prescription {
   final int? patientAge;
   final String patientSex;
   final double? patientWeightKg;
+  /// The doctor's signature (base64 PNG) copied in when the Rx is issued,
+  /// so the patient's PDF can show it without reading the doctor's private doc.
+  final String doctorSignature;
 
   const Prescription({
     required this.appointmentId,
@@ -146,6 +149,7 @@ class Prescription {
     this.patientAge,
     this.patientSex = '',
     this.patientWeightKg,
+    this.doctorSignature = '',
   });
 
   factory Prescription.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -173,6 +177,7 @@ class Prescription {
       patientAge: (d['patientAge'] as num?)?.toInt(),
       patientSex: (d['patientSex'] as String?) ?? '',
       patientWeightKg: (d['patientWeightKg'] as num?)?.toDouble(),
+      doctorSignature: (d['doctorSignature'] as String?) ?? '',
       items: rawItems is List
           ? rawItems
               .map(
@@ -210,6 +215,7 @@ class Prescription {
       if (patientAge != null) 'patientAge': patientAge,
       'patientSex': patientSex,
       if (patientWeightKg != null) 'patientWeightKg': patientWeightKg,
+      if (doctorSignature.isNotEmpty) 'doctorSignature': doctorSignature,
     };
   }
 

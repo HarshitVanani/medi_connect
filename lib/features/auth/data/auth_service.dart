@@ -94,6 +94,11 @@ class AuthService {
       await user.delete();
       rethrow;
     }
+    // Ask the user to confirm their e-mail address (the admin checks this
+    // before approving a doctor). Not fatal if the e-mail can't be sent now.
+    try {
+      await user.sendEmailVerification();
+    } catch (_) {}
   }
 
   Future<void> signIn({required String email, required String password}) async {
@@ -120,7 +125,7 @@ class AuthService {
         case 'invalid-email':
           return 'Enter a valid email address.';
         case 'weak-password':
-          return 'Password must be at least 6 characters.';
+          return 'Use a stronger password: at least 8 characters with letters and a number.';
         case 'user-not-found':
         case 'wrong-password':
         case 'invalid-credential':
@@ -129,12 +134,17 @@ class AuthService {
           return 'Too many attempts. Please try again later.';
         case 'network-request-failed':
           return 'No internet connection.';
+        case 'user-disabled':
+          return 'This account has been disabled.';
+        case 'requires-recent-login':
+          return 'Please sign in again and retry.';
         default:
-          return error.message ?? 'Something went wrong. Please try again.';
+          // Never show raw server messages to users.
+          return 'Something went wrong. Please try again.';
       }
     }
     if (error is FirebaseException && error.code == 'permission-denied') {
-      return 'Permission denied. Publish the Firestore rules first.';
+      return 'This action is not allowed for your account.';
     }
     return 'Something went wrong. Please try again.';
   }

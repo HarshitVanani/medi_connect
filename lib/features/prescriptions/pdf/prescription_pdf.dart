@@ -97,7 +97,9 @@ class PrescriptionPdf {
     );
 
     final String regNo = p.doctorRegNo.isNotEmpty ? p.doctorRegNo : (d?.regNo ?? '');
-    final String sigB64 = d?.signaturePng ?? '';
+    String sigB64 = p.doctorSignature;
+    if (sigB64.isEmpty) sigB64 = d?.signaturePng ?? ''; // profiles saved before the move
+    if (sigB64.isEmpty) sigB64 = await DoctorRepository.instance.signature(p.doctorUid); // doctor only
     final pw.MemoryImage? signature = _signatureImage(sigB64);
     final String patientInfo = <String>[
       p.patientName,
