@@ -19,34 +19,6 @@ class AuthService {
   Stream<DocumentSnapshot<Map<String, dynamic>>> userDoc(String uid) =>
       _db.collection('users').doc(uid).snapshots();
 
-  /// Domains a doctor is allowed to sign up with.
-  /// Stored in Firestore: config/doctorSignup  { allowedDomains: [...] }
-  /// Falls back to this list if the config doc doesn't exist yet.
-  static const List<String> _defaultAllowedDomains = [
-    'hospital.com',
-    'clinic.com',
-    'med.in',
-    'aiims.edu',
-    'apollohospitals.com',
-    'fortishealthcare.com',
-    'manipalhospitals.com',
-    // Add your clinic domain here, or update via Firestore config.
-  ];
-
-  Future<List<String>> _allowedDomains() async {
-    try {
-      final doc = await _db.collection('config').doc('doctorSignup').get();
-      if (doc.exists) {
-        final List<dynamic>? domains =
-            doc.data()?['allowedDomains'] as List<dynamic>?;
-        if (domains != null && domains.isNotEmpty) {
-          return domains.map((d) => d.toString().toLowerCase()).toList();
-        }
-      }
-    } catch (_) {}
-    return _defaultAllowedDomains;
-  }
-
   Future<void> signUp({
     required String name,
     required String email,
